@@ -324,6 +324,47 @@
       color: #FCD34D;
     }
 
+    .icon-btn.loading svg {
+      animation: spin 0.75s linear infinite;
+    }
+
+    .loading-pill {
+      position: fixed;
+      top: calc(68px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 55;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(14, 44, 34, 0.96);
+      border: 1.5px solid rgba(16, 185, 129, 0.55);
+      color: #A7F3D0;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .loading-pill.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .loading-spinner {
+      width: 15px;
+      height: 15px;
+      border: 2.2px solid rgba(167, 243, 208, 0.3);
+      border-top-color: #10B981;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
     .banner-btn {
       padding: 6px 11px;
       border-radius: 8px;
@@ -1734,6 +1775,10 @@
 </head>
 <body>
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+  <div class="loading-pill" id="loadingPill" role="status" aria-live="polite">
+    <span class="loading-spinner" aria-hidden="true"></span>
+    <span>載入中…</span>
+  </div>
 
   <header class="app-header">
     <div class="header-inner">
@@ -2050,7 +2095,8 @@
         timerMinusBtn: document.getElementById('timerMinusBtn'),
         timerPlusBtn: document.getElementById('timerPlusBtn'),
         timerCloseBtn: document.getElementById('timerCloseBtn'),
-        toastContainer: document.getElementById('toastContainer')
+        toastContainer: document.getElementById('toastContainer'),
+        loadingPill: document.getElementById('loadingPill')
       };
 
       // --- Utilities ---
@@ -3070,6 +3116,13 @@
         renderProgress();
         renderSubmitButton();
         renderWorkoutTimer();
+        if (el.loadingPill) {
+          el.loadingPill.classList.toggle('visible', state.isLoading);
+        }
+        if (el.refreshBtn) {
+          el.refreshBtn.classList.toggle('loading', state.isLoading);
+          el.refreshBtn.disabled = state.isLoading;
+        }
 
         const parts = [];
 
