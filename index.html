@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="健身紀錄" />
   <meta name="description" content="手機專用、單手操作優先的個人健身紀錄 PWA，支援高對比卡片、全身肌肉訓練圖、每組獨立重量、組間倒數與推播通知、總時間記錄與 Google Sheets 同步。" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self';" />
   <title>張的健身紀錄</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050608'/%3E%3Cg fill='%2310B981'%3E%3Crect x='10' y='24' width='6' height='16' rx='2'/%3E%3Crect x='17' y='19' width='7' height='26' rx='2'/%3E%3Crect x='24' y='29' width='16' height='6' rx='1.5'/%3E%3Crect x='40' y='19' width='7' height='26' rx='2'/%3E%3Crect x='48' y='24' width='6' height='16' rx='2'/%3E%3C/g%3E%3C/svg%3E" />
@@ -1924,6 +1926,10 @@
           <button type="button" class="btn-secondary" id="loadDemoBtn" style="height:42px;border-radius:11px;font-size:0.84rem;">載入範例預覽</button>
           <button type="button" class="btn-danger-ghost" id="resetDraftBtn">清空今日暫存</button>
         </div>
+
+        <div class="modal-actions" style="margin-top:8px;">
+          <button type="button" class="btn-danger-ghost" id="clearSettingsBtn">清除本機 API 憑證</button>
+        </div>
       </form>
     </div>
   </div>
@@ -2032,7 +2038,6 @@
         config: [],
         latestByExercise: {},
         workout: [],
-        syncCalendar: true,
         isDemo: false,
         isLoading: false,
         isSubmitting: false,
@@ -2078,6 +2083,7 @@
         toggleTokenBtn: document.getElementById('toggleTokenBtn'),
         loadDemoBtn: document.getElementById('loadDemoBtn'),
         resetDraftBtn: document.getElementById('resetDraftBtn'),
+        clearSettingsBtn: document.getElementById('clearSettingsBtn'),
         altModal: document.getElementById('altModal'),
         altModalTitle: document.getElementById('altModalTitle'),
         altList: document.getElementById('altList'),
@@ -2160,6 +2166,21 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
+      }
+
+      function isValidGasUrl(rawUrl) {
+        try {
+          const parsed = new URL(String(rawUrl || '').trim());
+          return (
+            parsed.protocol === 'https:' &&
+            parsed.hostname === 'script.google.com' &&
+            /^\/(?:macros|a\/macros\/[A-Za-z0-9.-]+)\/s\/[A-Za-z0-9_-]+\/exec$/.test(parsed.pathname) &&
+            !parsed.search &&
+            !parsed.hash
+          );
+        } catch {
+          return false;
+        }
       }
 
       function showToast(message, type = 'info', duration = 2600) {
@@ -2433,6 +2454,15 @@
         localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
       }
 
+      function clearSettings() {
+        localStorage.removeItem(STORAGE_KEYS.SETTINGS);
+        state.settings = {
+          apiUrl: '',
+          apiToken: '',
+          wakeLock: state.wakeLockEnabled
+        };
+      }
+
       function loadDraft() {
         try {
           const raw = localStorage.getItem(STORAGE_KEYS.DRAFT);
@@ -2449,7 +2479,6 @@
           const payload = {
             date: state.date,
             isDemo: state.isDemo,
-            syncCalendar: true,
             config: state.config,
             latestByExercise: state.latestByExercise,
             workout: state.workout,
@@ -2772,11 +2801,26 @@
                 done: Boolean(s.done)
               }))
             : [];
+          const prevWeightRaw = item.prevWeight;
+          const prevWeight = prevWeightRaw !== null && prevWeightRaw !== undefined && prevWeightRaw !== ''
+            ? roundWeight(prevWeightRaw)
+            : null;
           return {
             ...item,
+            slot: item.slot !== undefined && item.slot !== null ? String(item.slot) : '',
+            originalExercise: String(item.originalExercise || ''),
+            exercise: String(item.exercise || ''),
+            muscleGroup: String(item.muscleGroup || ''),
             alternatives: normalizeAlternatives(item),
+            targetSets: Math.max(1, Number(item.targetSets) || sets.length || 3),
+            targetReps: String(item.targetReps || ''),
+            restSeconds: Math.max(10, Number(item.restSeconds) || 90),
             weight: fallbackWeight,
-            sets
+            sets,
+            note: String(item.note || ''),
+            prevDate: String(item.prevDate || ''),
+            prevWeight,
+            prevNote: String(item.prevNote || '')
           };
         });
       }
@@ -2839,7 +2883,6 @@
           const draft = loadDraft();
           if (draft && draft.date === state.date && !draft.isDemo && Array.isArray(draft.workout) && draft.workout.length > 0) {
             state.workout = normalizeDraftWorkout(draft.workout);
-            state.syncCalendar = true;
             restoreSessionTimerFromDraft(draft);
             renderApp();
             return;
@@ -2874,15 +2917,32 @@
           renderApp();
           return;
         }
+        if (!isValidGasUrl(apiUrl)) {
+          state.errorMessage = 'API 網址格式無效，必須為 https://script.google.com/macros/s/.../exec';
+          showToast(state.errorMessage, 'error', 3600);
+          openSettingsModal();
+          renderApp();
+          return;
+        }
 
         state.isLoading = true;
         state.errorMessage = '';
         renderApp();
 
         try {
-          const separator = apiUrl.includes('?') ? '&' : '?';
-          const url = `${apiUrl}${separator}token=${encodeURIComponent(apiToken)}`;
-          const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            cache: 'no-store',
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify({
+              action: 'getConfig',
+              token: apiToken
+            })
+          });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           if (!data || !data.ok) {
@@ -2951,6 +3011,11 @@
           openSettingsModal();
           return;
         }
+        if (!isValidGasUrl(apiUrl)) {
+          showToast('API 網址格式無效，必須為 https://script.google.com/macros/s/.../exec', 'error', 3600);
+          openSettingsModal();
+          return;
+        }
 
         state.isSubmitting = true;
         renderSubmitButton();
@@ -2960,9 +3025,9 @@
         const durationMinutes = Math.round(elapsedMs / 60000);
 
         const payload = {
+          action: 'submit',
           token: apiToken,
           date: state.date,
-          syncCalendar: state.syncCalendar,
           durationMinutes,
           durationSeconds,
           durationText: elapsedMs > 0 ? formatDurationHuman(elapsedMs) : '',
@@ -2972,6 +3037,9 @@
         try {
           const res = await fetch(apiUrl, {
             method: 'POST',
+            cache: 'no-store',
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer',
             headers: {
               'Content-Type': 'text/plain;charset=utf-8'
             },
@@ -2993,8 +3061,7 @@
             date: state.date,
             savedRows: typeof data.savedRows === 'number' ? data.savedRows : entries.length,
             totalSets: totalCompletedSets,
-            elapsedMs,
-            calendarUpdated: Boolean(data.calendarUpdated)
+            elapsedMs
           });
         } catch (err) {
           showToast(`送出失敗：${err.message || err}`, 'error', 4500);
@@ -3180,8 +3247,9 @@
           const hasAlternatives = item.alternatives.length > 0 || item.exercise !== item.originalExercise;
           const slotNum = String(item.slot ?? idx + 1).padStart(2, '0');
 
+          const prevDateLabel = item.prevDate ? ` (${escapeHtml(formatShortDate(item.prevDate))})` : '';
           const prevBadge = item.prevWeight !== null
-            ? `<span class="prev-pill">上次 ${item.prevWeight}kg${item.prevDate ? ` (${formatShortDate(item.prevDate)})` : ''}</span>`
+            ? `<span class="prev-pill">上次 ${roundWeight(item.prevWeight)}kg${prevDateLabel}</span>`
             : `<span>尚無上次紀錄</span>`;
 
           const setsHtml = isCollapsed ? '' : item.sets.map((s, sIdx) => {
@@ -3275,7 +3343,7 @@
                     <div class="collapsed-summary">${doneCount}/${item.sets.length} 組 · ${formatWeightRange(item.sets)}</div>
                   ` : `
                     <div class="target-info">
-                      <span>${item.targetSets}×${escapeHtml(item.targetReps || '-')} · 休 ${item.restSeconds}s</span>
+                      <span>${Math.max(1, Number(item.targetSets) || 0)}×${escapeHtml(item.targetReps || '-')} · 休 ${Math.max(10, Number(item.restSeconds) || 90)}s</span>
                       ${prevBadge}
                     </div>
                   `}
@@ -3410,7 +3478,7 @@
         showToast(`已切換為「${newExerciseName}」`, 'success', 2000);
       }
 
-      function openSuccessModal({ date, savedRows, totalSets, elapsedMs, calendarUpdated }) {
+      function openSuccessModal({ date, savedRows, totalSets, elapsedMs }) {
         const stats = computeMuscleStats(state.workout);
         el.successMuscleMap.innerHTML = renderMuscleMapSvg(stats, { compact: true });
 
@@ -3421,7 +3489,6 @@
         if (elapsedMs > 0) {
           rows.push({ label: '健身總時間', val: `${formatDurationHuman(elapsedMs)}（${formatDurationClock(elapsedMs)}）` });
         }
-        rows.push({ label: '共用行事曆', val: calendarUpdated ? '已同步更新' : '未同步' });
 
         el.successSummary.innerHTML = rows.map((r) => `
           <div class="success-row">
@@ -3640,6 +3707,10 @@
           showToast('請完整填寫 API 網址與 Token', 'error');
           return;
         }
+        if (!isValidGasUrl(url)) {
+          showToast('API 網址必須為 https://script.google.com/macros/s/.../exec', 'error', 3600);
+          return;
+        }
         saveSettings(url, token, state.wakeLockEnabled);
         closeSettingsModal();
         fetchConfigFromBackend({ forceReset: false });
@@ -3665,6 +3736,29 @@
         } else {
           showToast('已清空本機暫存', 'success', 2000);
         }
+      });
+
+      el.clearSettingsBtn.addEventListener('click', () => {
+        if (!window.confirm('確定要清除此裝置儲存的 API 網址、Token 與今日暫存紀錄嗎？')) {
+          return;
+        }
+        clearSettings();
+        clearDraft();
+        stopRestTimer();
+        resetWorkoutSessionTimer();
+        state.config = [];
+        state.latestByExercise = {};
+        state.workout = [];
+        state.isDemo = false;
+        state.errorMessage = '';
+        state.activeWeightEditor = null;
+        state.collapsedCards = {};
+        el.apiUrlInput.value = '';
+        el.apiTokenInput.value = '';
+        el.apiTokenInput.type = 'password';
+        el.toggleTokenBtn.textContent = '顯示';
+        renderApp();
+        showToast('已清除本機 API 憑證與暫存紀錄', 'success', 2400);
       });
 
       el.altList.addEventListener('click', (e) => {
@@ -3731,7 +3825,6 @@
           state.latestByExercise = draft.latestByExercise || {};
           state.workout = normalizeDraftWorkout(draft.workout);
           state.isDemo = Boolean(draft.isDemo);
-          state.syncCalendar = true;
           restoreSessionTimerFromDraft(draft);
           renderApp();
 
