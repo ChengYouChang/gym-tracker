@@ -946,6 +946,71 @@
       to { transform: translateY(0); opacity: 1; }
     }
 
+    .modal-backdrop.centered {
+      align-items: center;
+    }
+
+    .success-sheet {
+      max-width: 380px;
+      text-align: center;
+      padding: 26px 20px 20px;
+    }
+
+    .success-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+
+    .success-title {
+      margin: 0 0 6px;
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .success-subtitle {
+      margin: 0 0 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .success-summary {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.86rem;
+    }
+
+    .success-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .success-row-label {
+      color: var(--text-muted);
+    }
+
+    .success-row-val {
+      color: var(--text);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
     .modal-header {
       display: flex;
       align-items: center;
@@ -1345,6 +1410,24 @@
     </div>
   </div>
 
+  <!-- Submit Success Modal -->
+  <div class="modal-backdrop centered" id="successModal" role="dialog" aria-modal="true" aria-labelledby="successModalTitle">
+    <div class="modal-sheet success-sheet">
+      <div class="success-icon" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <h2 class="success-title" id="successModalTitle">送出成功！</h2>
+      <p class="success-subtitle">今天的訓練紀錄已儲存完成，辛苦了！</p>
+      <div class="success-summary" id="successSummary"></div>
+      <div class="modal-actions" style="margin-top:0;">
+        <button type="button" class="btn-primary" id="closeSuccessBtn">知道了</button>
+        <button type="button" class="btn-secondary" id="successCopyBtn" style="height:42px;font-size:0.88rem;">複製文字備份</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (() => {
       'use strict';
@@ -1458,6 +1541,10 @@
         altModalTitle: document.getElementById('altModalTitle'),
         altList: document.getElementById('altList'),
         closeAltBtn: document.getElementById('closeAltBtn'),
+        successModal: document.getElementById('successModal'),
+        successSummary: document.getElementById('successSummary'),
+        closeSuccessBtn: document.getElementById('closeSuccessBtn'),
+        successCopyBtn: document.getElementById('successCopyBtn'),
         timerDock: document.getElementById('timerDock'),
         timerCard: document.getElementById('timerCard'),
         timerProgressBar: document.getElementById('timerProgressBar'),
@@ -2211,11 +2298,15 @@
             pauseWorkoutSessionTimer({ silent: true });
           }
 
-          const rowsMsg = typeof data.savedRows === 'number' ? `已寫入 ${data.savedRows} 筆` : '已寫入紀錄';
-          const calMsg = data.calendarUpdated ? '，並已同步行事曆' : '';
-          const timeMsg = elapsedMs > 0 ? `（總時長 ${formatDurationHuman(elapsedMs)}）` : '';
-          showToast(`送出成功！${rowsMsg}${calMsg}${timeMsg}`, 'success', 4200);
+          const totalCompletedSets = entries.reduce((sum, entry) => sum + entry.reps.length, 0);
           el.draftStatus.textContent = `已送出 (${state.date})`;
+          openSuccessModal({
+            date: state.date,
+            savedRows: typeof data.savedRows === 'number' ? data.savedRows : entries.length,
+            totalSets: totalCompletedSets,
+            elapsedMs,
+            calendarUpdated: Boolean(data.calendarUpdated)
+          });
         } catch (err) {
           showToast(`送出失敗：${err.message || err}（可先點「複製文字」備份）`, 'error', 4500);
         } finally {
@@ -2805,6 +2896,35 @@
       el.altModal.addEventListener('click', (e) => {
         if (e.target === el.altModal) closeAltModal();
       });
+
+      function openSuccessModal({ date, savedRows, totalSets, elapsedMs, calendarUpdated }) {
+        const rows = [
+          { label: '訓練日期', val: date },
+          { label: '寫入紀錄', val: `${savedRows} 筆動作 · 共 ${totalSets} 組` }
+        ];
+        if (elapsedMs > 0) {
+          rows.push({ label: '健身總時間', val: `${formatDurationHuman(elapsedMs)}（${formatDurationClock(elapsedMs)}）` });
+        }
+        rows.push({ label: '共用行事曆', val: calendarUpdated ? '已同步更新' : '未同步' });
+
+        el.successSummary.innerHTML = rows.map((r) => `
+          <div class="success-row">
+            <span class="success-row-label">${escapeHtml(r.label)}</span>
+            <span class="success-row-val">${escapeHtml(r.val)}</span>
+          </div>
+        `).join('');
+        el.successModal.classList.add('open');
+      }
+
+      function closeSuccessModal() {
+        el.successModal.classList.remove('open');
+      }
+
+      el.closeSuccessBtn.addEventListener('click', closeSuccessModal);
+      el.successModal.addEventListener('click', (e) => {
+        if (e.target === el.successModal) closeSuccessModal();
+      });
+      el.successCopyBtn.addEventListener('click', copySummaryText);
 
       el.timerMinusBtn.addEventListener('click', () => adjustRestTimer(-15));
       el.timerPlusBtn.addEventListener('click', () => adjustRestTimer(30));
