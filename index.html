@@ -3,33 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0A0B0D" />
+  <meta name="theme-color" content="#050608" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="健身紀錄" />
-  <meta name="description" content="手機專用、單手操作優先的個人健身紀錄 PWA，支援每組獨立重量、組間倒數與通知提醒、總時間記錄與 Google Sheets 同步。" />
+  <meta name="description" content="手機專用、單手操作優先的個人健身紀錄 PWA，支援高對比卡片、全身肌肉訓練圖、每組獨立重量、組間倒數與推播通知、總時間記錄與 Google Sheets 同步。" />
   <title>張的健身紀錄</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0B0D'/%3E%3Cg fill='%2310B981'%3E%3Crect x='10' y='24' width='6' height='16' rx='2'/%3E%3Crect x='17' y='19' width='7' height='26' rx='2'/%3E%3Crect x='24' y='29' width='16' height='6' rx='1.5'/%3E%3Crect x='40' y='19' width='7' height='26' rx='2'/%3E%3Crect x='48' y='24' width='6' height='16' rx='2'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050608'/%3E%3Cg fill='%2310B981'%3E%3Crect x='10' y='24' width='6' height='16' rx='2'/%3E%3Crect x='17' y='19' width='7' height='26' rx='2'/%3E%3Crect x='24' y='29' width='16' height='6' rx='1.5'/%3E%3Crect x='40' y='19' width='7' height='26' rx='2'/%3E%3Crect x='48' y='24' width='6' height='16' rx='2'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #0A0B0D;
-      --surface: #131519;
-      --surface-2: #1A1D23;
-      --surface-3: #232730;
-      --border: rgba(255, 255, 255, 0.07);
-      --border-strong: rgba(255, 255, 255, 0.14);
-      --text: #F5F7FA;
-      --text-muted: #98A2B3;
-      --text-dim: #667085;
+      --bg: #050608;
+      --surface: #171B22;
+      --surface-2: #212733;
+      --surface-3: #2B3342;
+      --border: rgba(255, 255, 255, 0.14);
+      --border-inner: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text: #F8FAFC;
+      --text-muted: #A6B0C2;
+      --text-dim: #768399;
       --accent: #10B981;
       --accent-hover: #059669;
       --accent-ink: #032216;
-      --accent-soft: rgba(16, 185, 129, 0.13);
+      --accent-soft: rgba(16, 185, 129, 0.16);
       --amber: #F59E0B;
-      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-soft: rgba(245, 158, 11, 0.16);
       --danger: #EF4444;
-      --danger-soft: rgba(239, 68, 68, 0.14);
+      --danger-soft: rgba(239, 68, 68, 0.16);
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 10px;
@@ -78,7 +79,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(10, 11, 13, 0.88);
+      background: rgba(5, 6, 8, 0.92);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
@@ -119,7 +120,7 @@
     .brand-title {
       margin: 0;
       font-size: 1.02rem;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.01em;
       white-space: nowrap;
       overflow: hidden;
@@ -139,6 +140,7 @@
       height: 36px;
       border-radius: 10px;
       background: var(--surface-2);
+      border: 1px solid var(--border-inner);
       color: var(--text-muted);
       display: inline-flex;
       align-items: center;
@@ -153,14 +155,15 @@
 
     .icon-btn.active {
       background: var(--accent-soft);
+      border-color: rgba(16, 185, 129, 0.4);
       color: var(--accent);
     }
 
     .icon-btn.has-dot::after {
       content: "";
       position: absolute;
-      top: 6px;
-      right: 6px;
+      top: 5px;
+      right: 5px;
       width: 6px;
       height: 6px;
       border-radius: 50%;
@@ -195,19 +198,18 @@
     .date-input {
       height: 30px;
       background: var(--surface-2);
-      border: 1px solid transparent;
+      border: 1px solid var(--border-inner);
       border-radius: 8px;
       padding: 0 8px;
       font-size: 0.78rem;
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--text);
       color-scheme: dark;
       outline: none;
     }
 
     .date-input:focus {
-      border-color: var(--border-strong);
-      color: var(--text);
+      border-color: var(--accent);
     }
 
     .workout-timer-pill {
@@ -218,6 +220,7 @@
       padding: 0 10px;
       border-radius: 8px;
       background: var(--surface-2);
+      border: 1px solid var(--border-inner);
       color: var(--text-muted);
       font-size: 0.78rem;
       font-weight: 700;
@@ -232,6 +235,7 @@
 
     .workout-timer-pill.running {
       background: var(--accent-soft);
+      border-color: rgba(16, 185, 129, 0.45);
       color: var(--accent);
     }
 
@@ -254,7 +258,7 @@
     }
 
     .progress-summary {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -269,7 +273,7 @@
     .header-progress-track {
       width: 100%;
       height: 3px;
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
     }
 
@@ -280,24 +284,24 @@
       transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Main Content */
+    /* Main Content — High Contrast Negative Space */
     .main-container {
       max-width: 600px;
       margin: 0 auto;
-      padding: 14px 12px calc(134px + var(--safe-bottom));
+      padding: 16px 12px calc(138px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 16px;
     }
 
     body.timer-open .main-container {
-      padding-bottom: calc(206px + var(--safe-bottom));
+      padding-bottom: calc(210px + var(--safe-bottom));
     }
 
     /* Banners & Empty States */
     .status-banner {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: var(--radius-md);
       padding: 11px 14px;
       font-size: 0.84rem;
@@ -310,23 +314,23 @@
 
     .status-banner.error {
       background: var(--danger-soft);
-      border-color: rgba(239, 68, 68, 0.28);
+      border-color: rgba(239, 68, 68, 0.42);
       color: #FCA5A5;
     }
 
     .status-banner.demo {
       background: var(--amber-soft);
-      border-color: rgba(245, 158, 11, 0.28);
+      border-color: rgba(245, 158, 11, 0.42);
       color: #FCD34D;
     }
 
     .banner-btn {
       padding: 6px 11px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.14);
       color: var(--text);
       font-size: 0.8rem;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
     }
 
@@ -334,8 +338,9 @@
       text-align: center;
       padding: 48px 20px;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
 
     .empty-state h2 {
@@ -349,21 +354,257 @@
       font-size: 0.9rem;
     }
 
-    /* Exercise Card */
-    .exercise-card {
+    /* Full-Body Muscle Map Card */
+    .muscle-map-card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 16px 14px 14px;
-      transition: border-color 0.2s, background 0.2s;
+      padding: 13px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .muscle-map-card.collapsed {
+      padding: 11px 14px;
+    }
+
+    .muscle-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .muscle-card-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .muscle-card-title > span:first-child {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .muscle-card-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .muscle-toggle-btn {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-inner);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .muscle-toggle-btn:active {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    .muscle-card-body {
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .muscle-svg-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #0B0D12;
+      border: 1px solid var(--border-inner);
+      border-radius: 12px;
+      padding: 8px 6px 6px;
+    }
+
+    .muscle-svg-pair.compact {
+      max-width: 220px;
+      margin: 0 auto 14px;
+      padding: 8px 8px 6px;
+    }
+
+    .muscle-figure {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .muscle-figure svg {
+      width: 100%;
+      height: 136px;
+      display: block;
+    }
+
+    .muscle-svg-pair.compact .muscle-figure svg {
+      height: 112px;
+    }
+
+    .muscle-view-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      letter-spacing: 0.04em;
+    }
+
+    .body-silhouette {
+      fill: #131822;
+      stroke: #384357;
+      stroke-width: 1.3;
+      stroke-linejoin: round;
+    }
+
+    .muscle-part {
+      transition: fill 0.28s ease, stroke 0.28s ease, opacity 0.28s ease;
+      stroke-width: 1;
+      stroke-linejoin: round;
+    }
+
+    .muscle-part.clickable {
+      cursor: pointer;
+    }
+
+    .muscle-part.status-idle {
+      fill: #212734;
+      stroke: #313B4D;
+    }
+
+    .muscle-part.status-planned {
+      fill: #39465E;
+      stroke: #7588A8;
+    }
+
+    .muscle-part.status-active {
+      fill: #F59E0B;
+      stroke: #FDE68A;
+    }
+
+    .muscle-part.status-done {
+      fill: #10B981;
+      stroke: #6EE7B7;
+    }
+
+    .muscle-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .muscle-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .muscle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-inner);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+
+    .muscle-chip:active {
+      transform: scale(0.95);
+    }
+
+    .muscle-chip.status-active {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #FDE68A;
+    }
+
+    .muscle-chip.status-done {
+      background: var(--accent-soft);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #A7F3D0;
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .chip-dot.planned { background: #7588A8; }
+    .chip-dot.active { background: #F59E0B; }
+    .chip-dot.done { background: #10B981; }
+
+    .muscle-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      padding-top: 6px;
+      border-top: 1px solid var(--border-inner);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Exercise Card — High-Contrast Block with 3-State Left Accent Rail */
+    .exercise-card {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-left: 4px solid #475467;
+      border-radius: var(--radius-lg);
+      padding: 15px 14px 14px 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: border-color 0.22s, background 0.22s, box-shadow 0.22s;
+    }
+
+    .exercise-card.in-progress {
+      border-color: rgba(245, 158, 11, 0.42);
+      border-left: 4px solid var(--amber);
     }
 
     .exercise-card.all-done {
-      border-color: rgba(16, 185, 129, 0.35);
+      background: #111F1B;
+      border-color: rgba(16, 185, 129, 0.55);
+      border-left: 4px solid var(--accent);
+    }
+
+    .exercise-card.card-flash {
+      box-shadow: 0 0 0 2px var(--accent), 0 10px 28px rgba(0, 0, 0, 0.65);
     }
 
     .exercise-card.collapsed {
-      padding: 13px 14px;
+      padding: 13px 14px 13px 13px;
     }
 
     .card-header {
@@ -383,14 +624,39 @@
     }
 
     .card-overline {
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: 0.76rem;
+      font-weight: 700;
       color: var(--text-muted);
-      letter-spacing: 0.02em;
-      margin-bottom: 3px;
+      letter-spacing: 0.01em;
+      margin-bottom: 5px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .slot-num-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface-3);
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .exercise-card.in-progress .slot-num-box {
+      background: var(--amber);
+      color: #1F1300;
+    }
+
+    .exercise-card.all-done .slot-num-box {
+      background: var(--accent);
+      color: var(--accent-ink);
     }
 
     .done-pill {
@@ -401,16 +667,17 @@
       font-weight: 700;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 1px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
     }
 
     .exercise-name {
       margin: 0;
-      font-size: 1.22rem;
+      font-size: 1.24rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.25;
+      color: var(--text);
       word-break: break-word;
     }
 
@@ -418,7 +685,7 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 7px;
       margin-top: 6px;
       font-size: 0.78rem;
       color: var(--text-muted);
@@ -426,12 +693,13 @@
     }
 
     .prev-pill {
-      color: var(--accent);
+      color: #6EE7B7;
       background: var(--accent-soft);
+      border: 1px solid rgba(16, 185, 129, 0.25);
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.74rem;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .card-header-actions {
@@ -446,18 +714,18 @@
       padding: 0 10px;
       border-radius: 9px;
       background: var(--surface-2);
-      color: var(--text-muted);
+      border: 1px solid var(--border-inner);
+      color: var(--text);
       font-size: 0.78rem;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: background 0.15s, color 0.15s, transform 0.1s;
+      transition: background 0.15s, transform 0.1s;
     }
 
     .swap-btn:active {
       background: var(--surface-3);
-      color: var(--text);
       transform: scale(0.96);
     }
 
@@ -466,6 +734,7 @@
       height: 34px;
       border-radius: 9px;
       background: var(--surface-2);
+      border: 1px solid var(--border-inner);
       color: var(--text-muted);
       display: grid;
       place-items: center;
@@ -490,6 +759,8 @@
     /* Compact Set Table */
     .sets-section {
       margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-inner);
     }
 
     .sets-header {
@@ -498,7 +769,7 @@
       gap: 8px;
       padding: 0 4px 6px;
       font-size: 0.72rem;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-dim);
       text-align: center;
     }
@@ -506,21 +777,24 @@
     .sets-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
     }
 
     .set-item {
       border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.02);
-      transition: background 0.15s;
+      background: var(--surface-2);
+      border: 1px solid var(--border-inner);
+      transition: background 0.15s, border-color 0.15s;
     }
 
     .set-item.done {
-      background: var(--accent-soft);
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.36);
     }
 
     .set-item.editing {
-      background: var(--surface-2);
+      background: #232A38;
+      border-color: rgba(16, 185, 129, 0.48);
     }
 
     .set-row {
@@ -529,11 +803,11 @@
       gap: 8px;
       align-items: center;
       min-height: 52px;
-      padding: 5px 4px;
+      padding: 5px 5px;
     }
 
     .set-index {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 800;
       color: var(--text-muted);
       text-align: center;
@@ -548,7 +822,7 @@
       height: 42px;
       width: 100%;
       border-radius: 10px;
-      background: var(--bg);
+      background: #0D1016;
       border: 1px solid var(--border);
       display: inline-flex;
       align-items: center;
@@ -564,11 +838,11 @@
 
     .set-item.editing .weight-pill-btn {
       border-color: var(--accent);
-      background: rgba(16, 185, 129, 0.08);
+      background: rgba(16, 185, 129, 0.1);
     }
 
     .weight-pill-val {
-      font-size: 1rem;
+      font-size: 1.02rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--text);
@@ -597,7 +871,7 @@
       display: grid;
       grid-template-columns: 34px 1fr 34px;
       align-items: center;
-      background: var(--bg);
+      background: #0D1016;
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
@@ -626,7 +900,7 @@
       background: transparent;
       border: none;
       text-align: center;
-      font-size: 1rem;
+      font-size: 1.02rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--text);
@@ -639,10 +913,11 @@
       margin: 0 auto;
       border-radius: 11px;
       background: var(--surface-3);
+      border: 1px solid var(--border);
       color: var(--text-dim);
       display: grid;
       place-items: center;
-      transition: background 0.15s, color 0.15s, transform 0.12s;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.12s;
     }
 
     .check-btn:active {
@@ -651,6 +926,7 @@
 
     .set-item.done .check-btn {
       background: var(--accent);
+      border-color: var(--accent);
       color: var(--accent-ink);
       animation: checkPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -664,7 +940,7 @@
     /* Inline Weight Drawer (Accordion) */
     .weight-drawer {
       padding: 8px 8px 10px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--border-inner);
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -687,6 +963,7 @@
       height: 42px;
       border-radius: 10px;
       background: var(--surface-3);
+      border: 1px solid var(--border-inner);
       color: var(--text);
       font-size: 0.84rem;
       font-weight: 700;
@@ -697,13 +974,13 @@
     }
 
     .drawer-step-btn:active {
-      background: #2D3340;
+      background: #364053;
       transform: scale(0.95);
     }
 
     .drawer-weight-box {
       height: 42px;
-      background: var(--bg);
+      background: #0D1016;
       border: 1px solid var(--border-strong);
       border-radius: 10px;
       display: flex;
@@ -745,7 +1022,8 @@
       padding: 0 11px;
       border-radius: 8px;
       background: var(--accent-soft);
-      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6EE7B7;
       font-size: 0.78rem;
       font-weight: 700;
       display: inline-flex;
@@ -763,6 +1041,7 @@
       border-radius: 8px;
       color: #FCA5A5;
       background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.3);
       font-size: 0.78rem;
       font-weight: 600;
     }
@@ -775,7 +1054,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 11px;
     }
 
     .add-set-btn {
@@ -783,25 +1062,25 @@
       padding: 0 12px;
       border-radius: 10px;
       background: var(--surface-2);
-      color: var(--text-muted);
+      border: 1px solid var(--border-inner);
+      color: var(--text);
       font-size: 0.82rem;
       font-weight: 600;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: background 0.15s, color 0.15s;
+      transition: background 0.15s;
     }
 
     .add-set-btn:active {
       background: var(--surface-3);
-      color: var(--text);
     }
 
     .note-input {
       flex: 1;
       min-width: 0;
       height: 38px;
-      background: var(--bg);
-      border: 1px solid transparent;
+      background: #0D1016;
+      border: 1px solid var(--border-inner);
       border-radius: 10px;
       padding: 0 11px;
       font-size: 0.84rem;
@@ -841,23 +1120,23 @@
     .timer-card {
       max-width: 576px;
       margin: 0 auto;
-      background: rgba(26, 29, 35, 0.94);
+      background: rgba(23, 27, 34, 0.96);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1.5px solid var(--border-strong);
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
     }
 
     .timer-card.finished {
-      background: rgba(12, 39, 30, 0.96);
-      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(14, 44, 34, 0.97);
+      border-color: rgba(16, 185, 129, 0.6);
     }
 
     .timer-progress-track {
       height: 3px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.1);
       width: 100%;
     }
 
@@ -917,6 +1196,7 @@
       padding: 0 11px;
       border-radius: 9px;
       background: var(--surface-3);
+      border: 1px solid var(--border-inner);
       color: var(--text);
       font-size: 0.82rem;
       font-weight: 700;
@@ -927,12 +1207,13 @@
     }
 
     .timer-btn.skip {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.1);
       color: var(--text-muted);
     }
 
     .timer-card.finished .timer-btn.skip {
       background: var(--accent);
+      border-color: var(--accent);
       color: var(--accent-ink);
     }
 
@@ -943,7 +1224,7 @@
       right: 0;
       bottom: 0;
       z-index: 35;
-      background: rgba(10, 11, 13, 0.88);
+      background: rgba(5, 6, 8, 0.92);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-top: 1px solid var(--border);
@@ -1071,7 +1352,7 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(0, 0, 0, 0.68);
+      background: rgba(0, 0, 0, 0.74);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       display: none;
@@ -1092,13 +1373,13 @@
     .modal-sheet {
       width: 100%;
       max-width: 540px;
-      max-height: 88dvh;
+      max-height: 90dvh;
       overflow-y: auto;
       background: var(--surface);
-      border-top: 1px solid var(--border-strong);
+      border-top: 1.5px solid var(--border-strong);
       border-radius: 24px 24px 0 0;
       padding: 10px 18px calc(20px + var(--safe-bottom));
-      box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.72);
       animation: sheetUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -1106,7 +1387,7 @@
       width: 36px;
       height: 4px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.22);
       margin: 0 auto 14px;
     }
 
@@ -1116,18 +1397,18 @@
     }
 
     .success-sheet {
-      max-width: 380px;
-      border: 1px solid var(--border-strong);
+      max-width: 390px;
+      border: 1.5px solid var(--border-strong);
       border-radius: 22px;
       text-align: center;
-      padding: 26px 20px 20px;
-      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.7);
+      padding: 22px 20px 20px;
+      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.75);
     }
 
     .success-icon {
-      width: 62px;
-      height: 62px;
-      margin: 0 auto 14px;
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
       border-radius: 50%;
       background: var(--accent-soft);
       border: 2px solid var(--accent);
@@ -1144,24 +1425,24 @@
     }
 
     .success-title {
-      margin: 0 0 6px;
-      font-size: 1.3rem;
+      margin: 0 0 4px;
+      font-size: 1.28rem;
       font-weight: 800;
       color: var(--text);
     }
 
     .success-subtitle {
-      margin: 0 0 16px;
-      font-size: 0.88rem;
+      margin: 0 0 14px;
+      font-size: 0.86rem;
       color: var(--text-muted);
     }
 
     .success-summary {
-      background: var(--bg);
+      background: #0D1016;
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 13px 14px;
-      margin-bottom: 18px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
       text-align: left;
       display: flex;
       flex-direction: column;
@@ -1225,7 +1506,7 @@
     .field input {
       width: 100%;
       height: 44px;
-      background: var(--bg);
+      background: #0D1016;
       border: 1px solid var(--border-strong);
       border-radius: 11px;
       padding: 0 12px;
@@ -1263,7 +1544,7 @@
 
     .modal-divider {
       height: 1px;
-      background: var(--border);
+      background: var(--border-inner);
       margin: 14px 0 12px;
     }
 
@@ -1284,6 +1565,7 @@
       height: 42px;
       border-radius: 11px;
       background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.35);
       color: #FCA5A5;
       font-size: 0.84rem;
       font-weight: 600;
@@ -1302,7 +1584,7 @@
       padding: 13px 14px;
       border-radius: 14px;
       background: var(--surface-2);
-      border: 1px solid transparent;
+      border: 1px solid var(--border-inner);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1311,7 +1593,7 @@
     }
 
     .alt-option.current {
-      border-color: rgba(16, 185, 129, 0.5);
+      border-color: rgba(16, 185, 129, 0.55);
       background: var(--accent-soft);
     }
 
@@ -1363,7 +1645,7 @@
     }
 
     .toast {
-      background: rgba(26, 29, 35, 0.96);
+      background: rgba(23, 27, 34, 0.96);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border-strong);
       color: var(--text);
@@ -1371,19 +1653,19 @@
       border-radius: 13px;
       font-size: 0.86rem;
       font-weight: 600;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
       animation: toastIn 0.2s ease-out;
     }
 
     .toast.success {
-      border-color: rgba(16, 185, 129, 0.45);
-      background: rgba(12, 39, 30, 0.96);
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(14, 44, 34, 0.97);
       color: #A7F3D0;
     }
 
     .toast.error {
-      border-color: rgba(239, 68, 68, 0.45);
-      background: rgba(43, 18, 22, 0.96);
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(48, 18, 22, 0.97);
       color: #FECACA;
     }
 
@@ -1603,12 +1885,13 @@
   <div class="modal-backdrop centered" id="successModal" role="dialog" aria-modal="true" aria-labelledby="successModalTitle">
     <div class="modal-sheet success-sheet">
       <div class="success-icon" aria-hidden="true">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="20 6 9 17 4 12"></polyline>
         </svg>
       </div>
       <h2 class="success-title" id="successModalTitle">送出成功！</h2>
       <p class="success-subtitle">今天的訓練紀錄已儲存完成，辛苦了！</p>
+      <div id="successMuscleMap"></div>
       <div class="success-summary" id="successSummary"></div>
       <div class="modal-actions" style="margin-top:0;">
         <button type="button" class="btn-primary" id="closeSuccessBtn">知道了</button>
@@ -1628,6 +1911,19 @@
       };
 
       const EXTRA_CHEST_EXERCISE = '躺式臥推機';
+
+      const MUSCLE_RULES = [
+        { key: 'chest',      label: '胸',    regex: /胸|臥推|推胸|夾胸|飛鳥|伏地挺身/ },
+        { key: 'back',       label: '背',    regex: /背|下拉|划船|引體|硬舉|斜方|面拉/ },
+        { key: 'shoulders',  label: '肩',    regex: /肩|三角|推舉|側平舉|前平舉|後束|面拉/ },
+        { key: 'biceps',     label: '二頭',  regex: /二頭|彎舉|錘式/ },
+        { key: 'triceps',    label: '三頭',  regex: /三頭|臂屈伸|下壓|法式/ },
+        { key: 'abs',        label: '核心',  regex: /腹|核心|捲腹|棒式|舉腿|死蟲/ },
+        { key: 'quads',      label: '股四頭', regex: /股四頭|深蹲|腿推|腿伸|分腿蹲|弓箭步|腿(?!後|彎舉)/ },
+        { key: 'hamstrings', label: '腿後',  regex: /腿後|膕繩|羅馬尼亞|RDL|腿彎舉|硬舉/ },
+        { key: 'glutes',     label: '臀',    regex: /臀|臀推|深蹲|分腿蹲|硬舉|腿推/ },
+        { key: 'calves',     label: '小腿',  regex: /小腿|提踵/ }
+      ];
 
       const DEMO_DATA = {
         ok: true,
@@ -1683,6 +1979,7 @@
         activeAltSlotIndex: null,
         activeWeightEditor: null, // { cardIdx, setIdx } | null
         collapsedCards: {},       // { [cardIdx]: true }
+        muscleMapCollapsed: false,
         wakeLockEnabled: false,
         wakeLockSentinel: null,
         swRegistration: null,
@@ -1732,6 +2029,7 @@
         altList: document.getElementById('altList'),
         closeAltBtn: document.getElementById('closeAltBtn'),
         successModal: document.getElementById('successModal'),
+        successMuscleMap: document.getElementById('successMuscleMap'),
         successSummary: document.getElementById('successSummary'),
         closeSuccessBtn: document.getElementById('closeSuccessBtn'),
         successCopyBtn: document.getElementById('successCopyBtn'),
@@ -1832,6 +2130,227 @@
           list.unshift(EXTRA_CHEST_EXERCISE);
         }
         return list;
+      }
+
+      // --- Muscle Map Analytics & Inline SVG ---
+      function computeMuscleStats(workout) {
+        const stats = {};
+        MUSCLE_RULES.forEach((rule) => {
+          stats[rule.key] = {
+            key: rule.key,
+            label: rule.label,
+            doneSets: 0,
+            totalSets: 0,
+            firstCardIdx: null,
+            status: 'idle'
+          };
+        });
+
+        workout.forEach((item, cardIdx) => {
+          const text = `${item.muscleGroup || ''} ${item.exercise || ''}`;
+          const done = item.sets.filter((s) => s.done).length;
+          const total = item.sets.length;
+
+          MUSCLE_RULES.forEach((rule) => {
+            if (rule.regex.test(text)) {
+              const entry = stats[rule.key];
+              entry.doneSets += done;
+              entry.totalSets += total;
+              if (entry.firstCardIdx === null) {
+                entry.firstCardIdx = cardIdx;
+              }
+            }
+          });
+        });
+
+        Object.values(stats).forEach((entry) => {
+          if (entry.totalSets === 0) {
+            entry.status = 'idle';
+          } else if (entry.doneSets === 0) {
+            entry.status = 'planned';
+          } else if (entry.doneSets >= entry.totalSets) {
+            entry.status = 'done';
+          } else {
+            entry.status = 'active';
+          }
+        });
+
+        return stats;
+      }
+
+      function renderMuscleMapSvg(stats, { compact = false } = {}) {
+        const partAttr = (key) => {
+          const info = stats[key] || { status: 'idle', firstCardIdx: null, label: key };
+          const clickable = !compact && info.firstCardIdx !== null;
+          const actionAttrs = clickable
+            ? `data-action="jump-muscle" data-card-idx="${info.firstCardIdx}"`
+            : '';
+          return `class="muscle-part status-${info.status} ${clickable ? 'clickable' : ''}" data-muscle="${key}" ${actionAttrs}`;
+        };
+
+        const frontSvg = `
+          <svg viewBox="0 0 110 210" role="img" aria-label="正面全身肌群圖">
+            <!-- Head, neck, torso & limbs silhouette -->
+            <circle cx="55" cy="18" r="11" class="body-silhouette" />
+            <path class="body-silhouette" d="M48,29 L62,29 L65,37 L80,43 C86,46 90,53 91,63 L96,97 C97,103 92,106 88,104 L83,78 L80,62 L76,97 L80,152 L77,196 C77,201 70,202 68,197 L63,152 L57,113 L53,113 L47,152 L42,197 C40,202 33,201 33,196 L30,152 L34,97 L30,62 L27,78 L22,104 C18,106 13,103 14,97 L19,63 C20,53 24,46 30,43 L45,37 Z" />
+
+            <!-- Shoulders (Front Delts) -->
+            <g ${partAttr('shoulders')}>
+              <path d="M29,43 C23,46 21,52 22,58 L32,57 L35,44 Z" />
+              <path d="M81,43 C87,46 89,52 88,58 L78,57 L75,44 Z" />
+            </g>
+
+            <!-- Chest (Pectorals) -->
+            <g ${partAttr('chest')}>
+              <path d="M36,45 Q45,44 53.5,47 L53.5,65 Q44,68 35,62 Z" />
+              <path d="M74,45 Q65,44 56.5,47 L56.5,65 Q66,68 75,62 Z" />
+            </g>
+
+            <!-- Biceps -->
+            <g ${partAttr('biceps')}>
+              <path d="M22,60 L30,60 L29,77 L21,76 Z" />
+              <path d="M88,60 L80,60 L81,77 L89,76 Z" />
+            </g>
+
+            <!-- Abs / Core -->
+            <g ${partAttr('abs')}>
+              <rect x="44.5" y="69" width="9.5" height="9" rx="2.5" />
+              <rect x="56" y="69" width="9.5" height="9" rx="2.5" />
+              <rect x="45" y="80" width="9" height="9" rx="2.5" />
+              <rect x="56" y="80" width="9" height="9" rx="2.5" />
+              <rect x="46" y="91" width="8" height="9" rx="2.5" />
+              <rect x="56" y="91" width="8" height="9" rx="2.5" />
+            </g>
+
+            <!-- Quads -->
+            <g ${partAttr('quads')}>
+              <path d="M35,109 Q44,107 52,113 L48,148 Q40,150 33,144 Z" />
+              <path d="M75,109 Q66,107 58,113 L62,148 Q70,150 77,144 Z" />
+            </g>
+          </svg>
+        `;
+
+        const backSvg = `
+          <svg viewBox="0 0 110 210" role="img" aria-label="背面全身肌群圖">
+            <!-- Head, neck, torso & limbs silhouette -->
+            <circle cx="55" cy="18" r="11" class="body-silhouette" />
+            <path class="body-silhouette" d="M48,29 L62,29 L65,37 L80,43 C86,46 90,53 91,63 L96,97 C97,103 92,106 88,104 L83,78 L80,62 L76,97 L80,152 L77,196 C77,201 70,202 68,197 L63,152 L57,113 L53,113 L47,152 L42,197 C40,202 33,201 33,196 L30,152 L34,97 L30,62 L27,78 L22,104 C18,106 13,103 14,97 L19,63 C20,53 24,46 30,43 L45,37 Z" />
+
+            <!-- Rear Shoulders -->
+            <g ${partAttr('shoulders')}>
+              <path d="M29,43 C23,46 21,52 22,58 L32,57 L35,44 Z" />
+              <path d="M81,43 C87,46 89,52 88,58 L78,57 L75,44 Z" />
+            </g>
+
+            <!-- Back (Traps + Lats) -->
+            <g ${partAttr('back')}>
+              <path d="M45,37 L65,37 L74,47 L55,58 L36,47 Z" />
+              <path d="M35,51 L53.5,60 L53.5,87 L39,85 Z" />
+              <path d="M75,51 L56.5,60 L56.5,87 L71,85 Z" />
+            </g>
+
+            <!-- Triceps -->
+            <g ${partAttr('triceps')}>
+              <path d="M21,60 L30,60 L29,78 L20,76 Z" />
+              <path d="M89,60 L80,60 L81,78 L90,76 Z" />
+            </g>
+
+            <!-- Glutes -->
+            <g ${partAttr('glutes')}>
+              <path d="M36,92 Q45,90 53.5,95 L53.5,112 Q42,114 35,107 Z" />
+              <path d="M74,92 Q65,90 56.5,95 L56.5,112 Q68,114 75,107 Z" />
+            </g>
+
+            <!-- Hamstrings -->
+            <g ${partAttr('hamstrings')}>
+              <path d="M35,116 Q44,116 51.5,119 L48,150 Q40,151 34,146 Z" />
+              <path d="M75,116 Q66,116 58.5,119 L62,150 Q70,151 76,146 Z" />
+            </g>
+
+            <!-- Calves -->
+            <g ${partAttr('calves')}>
+              <path d="M35,157 Q42,155 46,161 L43,184 Q38,185 35,178 Z" />
+              <path d="M75,157 Q68,155 64,161 L67,184 Q72,185 75,178 Z" />
+            </g>
+          </svg>
+        `;
+
+        return `
+          <div class="muscle-svg-pair ${compact ? 'compact' : ''}">
+            <div class="muscle-figure">
+              ${frontSvg}
+              <span class="muscle-view-label">正面</span>
+            </div>
+            <div class="muscle-figure">
+              ${backSvg}
+              <span class="muscle-view-label">背面</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderMuscleMapCard(workout) {
+        const stats = computeMuscleStats(workout);
+        const relevant = Object.values(stats).filter((m) => m.totalSets > 0);
+        const doneLabels = relevant.filter((m) => m.status === 'done').map((m) => `${m.label}✓`);
+        const activeLabels = relevant.filter((m) => m.status === 'active').map((m) => `${m.label} ${m.doneSets}/${m.totalSets}`);
+        const plannedLabels = relevant.filter((m) => m.status === 'planned').map((m) => m.label);
+
+        const summaryPieces = [...doneLabels, ...activeLabels, ...plannedLabels];
+        const compactSummaryText = summaryPieces.length > 0 ? summaryPieces.join(' · ') : '尚未偵測到肌群';
+
+        if (state.muscleMapCollapsed) {
+          return `
+            <section class="muscle-map-card collapsed" id="muscleMapCard">
+              <div class="muscle-card-head">
+                <div class="muscle-card-title">
+                  <span>今日肌群</span>
+                  <span class="muscle-card-sub">${escapeHtml(compactSummaryText)}</span>
+                </div>
+                <button type="button" class="muscle-toggle-btn" data-action="toggle-muscle-map" aria-expanded="false">
+                  展開 ▾
+                </button>
+              </div>
+            </section>
+          `;
+        }
+
+        const chipsHtml = relevant.length > 0
+          ? relevant.map((m) => `
+              <button type="button" class="muscle-chip status-${m.status}" data-action="jump-muscle" data-card-idx="${m.firstCardIdx}">
+                <span class="chip-dot ${m.status}"></span>
+                <span>${escapeHtml(m.label)}</span>
+                <span>${m.doneSets}/${m.totalSets}</span>
+              </button>
+            `).join('')
+          : `<span class="muscle-card-sub">尚無對應肌群</span>`;
+
+        return `
+          <section class="muscle-map-card" id="muscleMapCard">
+            <div class="muscle-card-head">
+              <div class="muscle-card-title">
+                <span>今日肌群分佈</span>
+              </div>
+              <button type="button" class="muscle-toggle-btn" data-action="toggle-muscle-map" aria-expanded="true">
+                收合 ▴
+              </button>
+            </div>
+
+            <div class="muscle-card-body">
+              ${renderMuscleMapSvg(stats)}
+              <div class="muscle-right">
+                <div class="muscle-chips">
+                  ${chipsHtml}
+                </div>
+                <div class="muscle-legend">
+                  <span class="legend-item"><span class="chip-dot planned"></span>目標</span>
+                  <span class="legend-item"><span class="chip-dot active"></span>訓練中</span>
+                  <span class="legend-item"><span class="chip-dot done"></span>已完成</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
       }
 
       // --- Storage ---
@@ -2655,9 +3174,13 @@
           return;
         }
 
+        // Top Full-Body Muscle Map Card
+        parts.push(renderMuscleMapCard(state.workout));
+
         state.workout.forEach((item, idx) => {
           const doneCount = item.sets.filter((s) => s.done).length;
           const allDone = item.sets.length > 0 && doneCount === item.sets.length;
+          const inProgress = doneCount > 0 && !allDone;
           const isCollapsed = Boolean(state.collapsedCards[idx]);
           const hasAlternatives = item.alternatives.length > 0 || item.exercise !== item.originalExercise;
           const slotNum = String(item.slot ?? idx + 1).padStart(2, '0');
@@ -2741,12 +3264,15 @@
             `;
           }).join('');
 
+          const stateClass = allDone ? 'all-done' : (inProgress ? 'in-progress' : '');
+
           parts.push(`
-            <section class="exercise-card ${allDone ? 'all-done' : ''} ${isCollapsed ? 'collapsed' : ''}" data-card-idx="${idx}">
+            <section class="exercise-card ${stateClass} ${isCollapsed ? 'collapsed' : ''}" data-card-idx="${idx}">
               <div class="card-header">
                 <div class="card-title-group ${allDone || isCollapsed ? 'clickable' : ''}" ${allDone || isCollapsed ? `data-action="toggle-collapse" data-idx="${idx}"` : ''}>
                   <div class="card-overline">
-                    <span>${escapeHtml(slotNum)}${item.muscleGroup ? ` · ${escapeHtml(item.muscleGroup)}` : ''}</span>
+                    <span class="slot-num-box">${escapeHtml(slotNum)}</span>
+                    ${item.muscleGroup ? `<span>${escapeHtml(item.muscleGroup)}</span>` : ''}
                     ${allDone ? `<span class="done-pill">✓ 已完成</span>` : ''}
                   </div>
                   <h2 class="exercise-name">${escapeHtml(item.exercise)}</h2>
@@ -2890,6 +3416,9 @@
       }
 
       function openSuccessModal({ date, savedRows, totalSets, elapsedMs, calendarUpdated }) {
+        const stats = computeMuscleStats(state.workout);
+        el.successMuscleMap.innerHTML = renderMuscleMapSvg(stats, { compact: true });
+
         const rows = [
           { label: '訓練日期', val: date },
           { label: '寫入紀錄', val: `${savedRows} 筆動作 · 共 ${totalSets} 組` }
@@ -2920,6 +3449,29 @@
         const action = target.dataset.action;
         if (action === 'open-settings') {
           openSettingsModal();
+          return;
+        }
+
+        if (action === 'toggle-muscle-map') {
+          state.muscleMapCollapsed = !state.muscleMapCollapsed;
+          renderApp();
+          return;
+        }
+
+        if (action === 'jump-muscle') {
+          const cardIdx = Number(target.dataset.cardIdx);
+          if (Number.isInteger(cardIdx)) {
+            if (state.collapsedCards[cardIdx]) {
+              delete state.collapsedCards[cardIdx];
+              renderApp();
+            }
+            const card = el.main.querySelector(`.exercise-card[data-card-idx="${cardIdx}"]`);
+            if (card) {
+              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              card.classList.add('card-flash');
+              setTimeout(() => card.classList.remove('card-flash'), 900);
+            }
+          }
           return;
         }
 
