@@ -288,14 +288,14 @@
     .main-container {
       max-width: 600px;
       margin: 0 auto;
-      padding: 16px 12px calc(138px + var(--safe-bottom));
+      padding: 16px 12px calc(96px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
 
     body.timer-open .main-container {
-      padding-bottom: calc(210px + var(--safe-bottom));
+      padding-bottom: calc(174px + var(--safe-bottom));
     }
 
     /* Banners & Empty States */
@@ -1102,7 +1102,7 @@
       position: fixed;
       left: 0;
       right: 0;
-      bottom: calc(98px + var(--safe-bottom));
+      bottom: calc(78px + var(--safe-bottom));
       z-index: 40;
       padding: 0 12px;
       pointer-events: none;
@@ -1296,15 +1296,37 @@
       background: var(--accent-ink);
     }
 
-    .draft-status {
+    .setting-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      background: #0D1016;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .setting-toggle-info {
+      min-width: 0;
+    }
+
+    .setting-toggle-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .setting-toggle-desc {
       font-size: 0.74rem;
       color: var(--text-dim);
-      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
     }
 
     .action-buttons {
       display: grid;
-      grid-template-columns: 112px 1fr;
+      grid-template-columns: 1fr 1.35fr;
       gap: 8px;
     }
 
@@ -1314,18 +1336,31 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      transition: background 0.15s, transform 0.1s;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
     }
 
     .btn-secondary:active {
       background: var(--surface-3);
       transform: scale(0.98);
+    }
+
+    .btn-secondary.running {
+      background: var(--accent-soft);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6EE7B7;
+    }
+
+    .btn-secondary.paused {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #FDE68A;
     }
 
     .btn-primary {
@@ -1713,19 +1748,9 @@
         </div>
 
         <div class="header-actions">
-          <button type="button" class="icon-btn has-dot" id="notifyBtn" title="休息結束推播通知" aria-label="休息結束推播通知" aria-pressed="false">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-            </svg>
-          </button>
-
-          <button type="button" class="icon-btn has-dot" id="wakeLockBtn" title="保持螢幕常亮" aria-label="保持螢幕常亮" aria-pressed="false">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="4"></circle>
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-            </svg>
-          </button>
+          <div class="progress-summary" id="progressSummary" style="margin-right:4px;">
+            <strong>0</strong>/0 組
+          </div>
 
           <button type="button" class="icon-btn" id="refreshBtn" title="從試算表重新載入課表" aria-label="重新載入課表">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1742,19 +1767,6 @@
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
           </button>
-        </div>
-      </div>
-
-      <div class="header-meta">
-        <div class="meta-left">
-          <input type="date" id="workoutDate" class="date-input" aria-label="訓練日期" />
-          <button type="button" class="workout-timer-pill" id="workoutTimerBtn" title="點擊開始或暫停健身總時間計時">
-            <span class="live-dot" aria-hidden="true"></span>
-            <span id="workoutTimerText">00:00</span>
-          </button>
-        </div>
-        <div class="progress-summary" id="progressSummary">
-          <strong>0</strong>/0 組
         </div>
       </div>
     </div>
@@ -1794,21 +1806,12 @@
   <!-- Bottom Sticky Action Bar -->
   <footer class="bottom-bar">
     <div class="bottom-inner">
-      <div class="sync-row">
-        <label class="switch-label">
-          <input type="checkbox" id="syncCalendarCheckbox" class="switch-input" checked />
-          <span class="switch-track" aria-hidden="true"></span>
-          <span>同步共用行事曆</span>
-        </label>
-        <span class="draft-status" id="draftStatus">本機自動暫存</span>
-      </div>
       <div class="action-buttons">
-        <button type="button" class="btn-secondary" id="copyTextBtn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        <button type="button" class="btn-secondary" id="startTrainingBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
           </svg>
-          複製
+          <span>開始訓練</span>
         </button>
         <button type="button" class="btn-primary" id="submitBtn">
           完成並送出紀錄
@@ -1822,8 +1825,19 @@
     <div class="modal-sheet">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="modal-header">
-        <h2 class="modal-title" id="settingsModalTitle">API 連線設定</h2>
+        <h2 class="modal-title" id="settingsModalTitle">設定</h2>
         <button type="button" class="modal-close" id="closeSettingsBtn" aria-label="關閉設定">×</button>
+      </div>
+
+      <div class="setting-toggle-row">
+        <div class="setting-toggle-info">
+          <div class="setting-toggle-title">保持螢幕恆亮</div>
+          <div class="setting-toggle-desc">訓練時防止手機自動休眠（預設開啟）</div>
+        </div>
+        <label class="switch-label" aria-label="保持螢幕恆亮">
+          <input type="checkbox" id="wakeLockToggle" class="switch-input" checked />
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
       </div>
 
       <form id="settingsForm">
@@ -1965,8 +1979,10 @@
         }
       };
 
+      const initialSettings = loadSettings();
+
       const state = {
-        settings: loadSettings(),
+        settings: initialSettings,
         date: getLocalDateString(),
         config: [],
         latestByExercise: {},
@@ -1980,9 +1996,8 @@
         activeWeightEditor: null, // { cardIdx, setIdx } | null
         collapsedCards: {},       // { [cardIdx]: true }
         muscleMapCollapsed: false,
-        wakeLockEnabled: false,
+        wakeLockEnabled: initialSettings.wakeLock !== false,
         wakeLockSentinel: null,
-        swRegistration: null,
         sessionTimer: {
           running: false,
           startedAt: null,
@@ -2003,21 +2018,15 @@
       // DOM elements
       const el = {
         main: document.getElementById('mainContainer'),
-        workoutDate: document.getElementById('workoutDate'),
-        workoutTimerBtn: document.getElementById('workoutTimerBtn'),
-        workoutTimerText: document.getElementById('workoutTimerText'),
         progressSummary: document.getElementById('progressSummary'),
         headerProgressBar: document.getElementById('headerProgressBar'),
-        notifyBtn: document.getElementById('notifyBtn'),
-        wakeLockBtn: document.getElementById('wakeLockBtn'),
         refreshBtn: document.getElementById('refreshBtn'),
         settingsBtn: document.getElementById('settingsBtn'),
-        syncCalendarCheckbox: document.getElementById('syncCalendarCheckbox'),
-        draftStatus: document.getElementById('draftStatus'),
-        copyTextBtn: document.getElementById('copyTextBtn'),
+        startTrainingBtn: document.getElementById('startTrainingBtn'),
         submitBtn: document.getElementById('submitBtn'),
         settingsModal: document.getElementById('settingsModal'),
         closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        wakeLockToggle: document.getElementById('wakeLockToggle'),
         settingsForm: document.getElementById('settingsForm'),
         apiUrlInput: document.getElementById('apiUrlInput'),
         apiTokenInput: document.getElementById('apiTokenInput'),
@@ -2357,19 +2366,24 @@
       function loadSettings() {
         try {
           const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-          if (!raw) return { apiUrl: '', apiToken: '' };
+          if (!raw) return { apiUrl: '', apiToken: '', wakeLock: true };
           const parsed = JSON.parse(raw);
           return {
             apiUrl: String(parsed.apiUrl || '').trim(),
-            apiToken: String(parsed.apiToken || '').trim()
+            apiToken: String(parsed.apiToken || '').trim(),
+            wakeLock: parsed.wakeLock !== false
           };
         } catch {
-          return { apiUrl: '', apiToken: '' };
+          return { apiUrl: '', apiToken: '', wakeLock: true };
         }
       }
 
-      function saveSettings(apiUrl, apiToken) {
-        state.settings = { apiUrl: apiUrl.trim(), apiToken: apiToken.trim() };
+      function saveSettings(apiUrl, apiToken, wakeLock = state.wakeLockEnabled) {
+        state.settings = {
+          apiUrl: apiUrl.trim(),
+          apiToken: apiToken.trim(),
+          wakeLock: wakeLock !== false
+        };
         localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
       }
 
@@ -2389,7 +2403,7 @@
           const payload = {
             date: state.date,
             isDemo: state.isDemo,
-            syncCalendar: state.syncCalendar,
+            syncCalendar: true,
             config: state.config,
             latestByExercise: state.latestByExercise,
             workout: state.workout,
@@ -2401,98 +2415,13 @@
             savedAt: Date.now()
           };
           localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(payload));
-          const now = new Date();
-          const hh = String(now.getHours()).padStart(2, '0');
-          const mm = String(now.getMinutes()).padStart(2, '0');
-          el.draftStatus.textContent = `已暫存 ${hh}:${mm}`;
         } catch {
-          el.draftStatus.textContent = '暫存空間不足';
+          // Ignore storage quota errors
         }
       }
 
       function clearDraft() {
         localStorage.removeItem(STORAGE_KEYS.DRAFT);
-        el.draftStatus.textContent = '本機自動暫存';
-      }
-
-      // --- Service Worker & App Notifications ---
-      async function registerServiceWorker() {
-        if (!('serviceWorker' in navigator)) return;
-        try {
-          state.swRegistration = await navigator.serviceWorker.register('./sw.js');
-        } catch {
-          // Ignore on unsupported origins
-        }
-      }
-
-      function updateNotifyUI() {
-        const supported = 'Notification' in window;
-        const granted = supported && Notification.permission === 'granted';
-        el.notifyBtn.classList.toggle('active', granted);
-        el.notifyBtn.setAttribute('aria-pressed', String(granted));
-        el.notifyBtn.title = granted ? '休息結束推播通知（已開啟）' : '開啟休息結束推播通知';
-      }
-
-      async function requestNotificationPermission(silent = false) {
-        if (!('Notification' in window)) {
-          if (!silent) showToast('此瀏覽器不支援系統推播通知（iOS 請先加入主畫面）', 'error', 3600);
-          return false;
-        }
-        if (Notification.permission === 'granted') {
-          updateNotifyUI();
-          if (!silent) showToast('休息結束 App 提醒通知已開啟', 'success', 2000);
-          return true;
-        }
-        if (Notification.permission === 'denied') {
-          updateNotifyUI();
-          if (!silent) showToast('通知權限已被封鎖，請至手機瀏覽器設定開啟', 'error', 3600);
-          return false;
-        }
-        try {
-          const result = await Notification.requestPermission();
-          updateNotifyUI();
-          if (result === 'granted') {
-            if (!silent) showToast('已開啟休息結束 App 提醒通知', 'success', 2200);
-            return true;
-          }
-          if (!silent) showToast('未允許通知權限，時間到僅以聲音與震動提醒', 'info', 2800);
-          return false;
-        } catch {
-          return false;
-        }
-      }
-
-      async function sendTimerDoneNotification(exerciseName) {
-        if (!('Notification' in window) || Notification.permission !== 'granted') return;
-        const title = '組間休息結束！';
-        const options = {
-          body: `${exerciseName || '下一個動作'} · 準備開始下一組`,
-          tag: 'gym-rest-timer-done',
-          renotify: true,
-          vibrate: [220, 100, 220, 100, 320]
-        };
-
-        try {
-          if (state.swRegistration && typeof state.swRegistration.showNotification === 'function') {
-            await state.swRegistration.showNotification(title, options);
-            return;
-          }
-          if ('serviceWorker' in navigator) {
-            const reg = await navigator.serviceWorker.ready;
-            if (reg && typeof reg.showNotification === 'function') {
-              await reg.showNotification(title, options);
-              return;
-            }
-          }
-        } catch {
-          // Fallback to page Notification constructor
-        }
-
-        try {
-          new Notification(title, options);
-        } catch {
-          // Ignore
-        }
       }
 
       // --- Workout Total Duration Timer ---
@@ -2511,7 +2440,7 @@
         ensureWorkoutTimerLoop();
         renderWorkoutTimer();
         saveDraft();
-        if (!silent) showToast('開始記錄本次健身時間', 'success', 1600);
+        if (!silent) showToast('開始訓練！已開始計算總健身時間', 'success', 1800);
       }
 
       function pauseWorkoutSessionTimer({ silent = false } = {}) {
@@ -2547,8 +2476,24 @@
 
       function renderWorkoutTimer() {
         const elapsedMs = getWorkoutElapsedMs();
-        el.workoutTimerText.textContent = formatDurationClock(elapsedMs);
-        el.workoutTimerBtn.classList.toggle('running', state.sessionTimer.running);
+        const btn = el.startTrainingBtn;
+        if (!btn) return;
+
+        if (state.sessionTimer.running) {
+          btn.classList.add('running');
+          btn.classList.remove('paused');
+          btn.innerHTML = `<span class="live-dot" aria-hidden="true"></span><span>${formatDurationClock(elapsedMs)}</span>`;
+          btn.title = '點擊暫停訓練計時';
+        } else if (elapsedMs > 0) {
+          btn.classList.remove('running');
+          btn.classList.add('paused');
+          btn.innerHTML = `<span>已暫停 ${formatDurationClock(elapsedMs)}</span>`;
+          btn.title = '點擊繼續訓練計時';
+        } else {
+          btn.classList.remove('running', 'paused');
+          btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg><span>開始訓練</span>`;
+          btn.title = '按下開始計算總健身時間';
+        }
       }
 
       // --- Audio & Vibration ---
@@ -2593,7 +2538,7 @@
         }
       }
 
-      function triggerTimerAlert(exerciseName) {
+      function triggerTimerAlert() {
         if (typeof navigator.vibrate === 'function') {
           try {
             navigator.vibrate([220, 100, 220, 100, 320]);
@@ -2602,33 +2547,32 @@
           }
         }
         playTimerDoneChime();
-        sendTimerDoneNotification(exerciseName);
       }
 
-      // --- Wake Lock ---
+      // --- Wake Lock (Default ON, configurable in Settings) ---
       async function requestWakeLock(silent = false) {
+        state.wakeLockEnabled = true;
+        saveSettings(state.settings.apiUrl, state.settings.apiToken, true);
+        updateWakeLockUI();
         if (!('wakeLock' in navigator)) {
-          if (!silent) showToast('此瀏覽器不支援螢幕常亮 API', 'error');
+          if (!silent) showToast('此瀏覽器不支援螢幕恆亮 API', 'error');
           return;
         }
+        if (state.wakeLockSentinel) return;
         try {
           state.wakeLockSentinel = await navigator.wakeLock.request('screen');
-          state.wakeLockEnabled = true;
-          updateWakeLockUI();
           state.wakeLockSentinel.addEventListener('release', () => {
             state.wakeLockSentinel = null;
-            if (!state.wakeLockEnabled) updateWakeLockUI();
           });
-          if (!silent) showToast('已開啟螢幕常亮', 'success', 1800);
+          if (!silent) showToast('已開啟保持螢幕恆亮', 'success', 1800);
         } catch {
-          state.wakeLockEnabled = false;
-          updateWakeLockUI();
-          if (!silent) showToast('無法啟用螢幕常亮', 'error');
+          if (!silent) showToast('目前無法啟用螢幕恆亮', 'error');
         }
       }
 
       async function releaseWakeLock(silent = false) {
         state.wakeLockEnabled = false;
+        saveSettings(state.settings.apiUrl, state.settings.apiToken, false);
         if (state.wakeLockSentinel) {
           try {
             await state.wakeLockSentinel.release();
@@ -2638,13 +2582,13 @@
           state.wakeLockSentinel = null;
         }
         updateWakeLockUI();
-        if (!silent) showToast('已關閉螢幕常亮', 'info', 1600);
+        if (!silent) showToast('已關閉保持螢幕恆亮', 'info', 1600);
       }
 
       function updateWakeLockUI() {
-        el.wakeLockBtn.classList.toggle('active', state.wakeLockEnabled);
-        el.wakeLockBtn.setAttribute('aria-pressed', String(state.wakeLockEnabled));
-        el.wakeLockBtn.title = state.wakeLockEnabled ? '螢幕常亮（已開啟）' : '保持螢幕常亮';
+        if (el.wakeLockToggle) {
+          el.wakeLockToggle.checked = state.wakeLockEnabled;
+        }
       }
 
       // --- Rest Timer (Timestamp-based) ---
@@ -2849,8 +2793,7 @@
           const draft = loadDraft();
           if (draft && draft.date === state.date && !draft.isDemo && Array.isArray(draft.workout) && draft.workout.length > 0) {
             state.workout = normalizeDraftWorkout(draft.workout);
-            state.syncCalendar = draft.syncCalendar !== false;
-            el.syncCalendarCheckbox.checked = state.syncCalendar;
+            state.syncCalendar = true;
             restoreSessionTimerFromDraft(draft);
             renderApp();
             return;
@@ -3000,7 +2943,6 @@
           }
 
           const totalCompletedSets = entries.reduce((sum, entry) => sum + entry.reps.length, 0);
-          el.draftStatus.textContent = `已送出 (${state.date})`;
           openSuccessModal({
             date: state.date,
             savedRows: typeof data.savedRows === 'number' ? data.savedRows : entries.length,
@@ -3009,7 +2951,7 @@
             calendarUpdated: Boolean(data.calendarUpdated)
           });
         } catch (err) {
-          showToast(`送出失敗：${err.message || err}（可先點「複製」備份）`, 'error', 4500);
+          showToast(`送出失敗：${err.message || err}`, 'error', 4500);
         } finally {
           state.isSubmitting = false;
           renderSubmitButton();
@@ -3533,9 +3475,6 @@
               if (typeof navigator.vibrate === 'function') {
                 try { navigator.vibrate(12); } catch {}
               }
-              if (!state.sessionTimer.running && getWorkoutElapsedMs() === 0) {
-                startWorkoutSessionTimer({ silent: true });
-              }
               if (state.activeWeightEditor && state.activeWeightEditor.cardIdx === idx && state.activeWeightEditor.setIdx === sidx) {
                 state.activeWeightEditor = null;
               }
@@ -3599,15 +3538,8 @@
         }
       });
 
-      // Header & Footer Controls
-      el.workoutDate.addEventListener('change', () => {
-        if (el.workoutDate.value) {
-          state.date = el.workoutDate.value;
-          saveDraft();
-        }
-      });
-
-      el.workoutTimerBtn.addEventListener('click', () => {
+      // Header, Settings & Footer Controls
+      el.startTrainingBtn.addEventListener('click', () => {
         if (state.sessionTimer.running) {
           pauseWorkoutSessionTimer();
         } else {
@@ -3615,15 +3547,11 @@
         }
       });
 
-      el.notifyBtn.addEventListener('click', () => {
-        requestNotificationPermission(false);
-      });
-
-      el.wakeLockBtn.addEventListener('click', () => {
-        if (state.wakeLockEnabled) {
-          releaseWakeLock();
+      el.wakeLockToggle.addEventListener('change', () => {
+        if (el.wakeLockToggle.checked) {
+          requestWakeLock(false);
         } else {
-          requestWakeLock();
+          releaseWakeLock(false);
         }
       });
 
@@ -3659,7 +3587,7 @@
           showToast('請完整填寫 API 網址與 Token', 'error');
           return;
         }
-        saveSettings(url, token);
+        saveSettings(url, token, state.wakeLockEnabled);
         closeSettingsModal();
         fetchConfigFromBackend({ forceReset: false });
       });
@@ -3707,12 +3635,6 @@
       el.timerPlusBtn.addEventListener('click', () => adjustRestTimer(30));
       el.timerCloseBtn.addEventListener('click', stopRestTimer);
 
-      el.syncCalendarCheckbox.addEventListener('change', () => {
-        state.syncCalendar = el.syncCalendarCheckbox.checked;
-        saveDraft();
-      });
-
-      el.copyTextBtn.addEventListener('click', copySummaryText);
       el.submitBtn.addEventListener('click', submitWorkout);
 
       // Visibility change: re-acquire wake lock + re-sync timers immediately
@@ -3734,12 +3656,21 @@
         }
       });
 
+      // Ensure Wake Lock activates on first user interaction if browser deferred initial request
+      document.addEventListener('pointerdown', () => {
+        if (state.wakeLockEnabled && !state.wakeLockSentinel) {
+          requestWakeLock(true);
+        }
+      }, { once: true });
+
       // --- Init ---
       function init() {
-        registerServiceWorker();
-        updateNotifyUI();
-        el.workoutDate.value = state.date;
+        updateWakeLockUI();
+        if (state.wakeLockEnabled) {
+          requestWakeLock(true);
+        }
         restoreTimer();
+        renderWorkoutTimer();
 
         const draft = loadDraft();
         if (draft && draft.date === state.date && Array.isArray(draft.workout) && draft.workout.length > 0) {
@@ -3747,8 +3678,7 @@
           state.latestByExercise = draft.latestByExercise || {};
           state.workout = normalizeDraftWorkout(draft.workout);
           state.isDemo = Boolean(draft.isDemo);
-          state.syncCalendar = draft.syncCalendar !== false;
-          el.syncCalendarCheckbox.checked = state.syncCalendar;
+          state.syncCalendar = true;
           restoreSessionTimerFromDraft(draft);
           renderApp();
 
