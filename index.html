@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="健身紀錄" />
-  <meta name="description" content="手機專用、單手操作優先的個人健身紀錄 PWA，支援課表載入、組間倒數計時、替代動作切換與 Google Sheets 同步。" />
+  <meta name="description" content="手機專用、單手操作優先的個人健身紀錄 PWA，支援每組獨立重量、組間倒數與通知提醒、總時間記錄與 Google Sheets 同步。" />
   <title>張的健身紀錄</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0f12'/%3E%3Cg fill='%2310b981'%3E%3Crect x='10' y='24' width='6' height='16' rx='2'/%3E%3Crect x='17' y='19' width='7' height='26' rx='2'/%3E%3Crect x='24' y='29' width='16' height='6' rx='1.5'/%3E%3Crect x='40' y='19' width='7' height='26' rx='2'/%3E%3Crect x='48' y='24' width='6' height='16' rx='2'/%3E%3C/g%3E%3C/svg%3E" />
@@ -76,7 +76,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(13, 15, 18, 0.9);
+      background: rgba(13, 15, 18, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -87,7 +87,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       max-width: 600px;
       margin: 0 auto;
     }
@@ -95,14 +95,14 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       min-width: 0;
     }
 
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       display: grid;
@@ -113,9 +113,9 @@
 
     .brand-title {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 0.94rem;
       font-weight: 700;
-      letter-spacing: 0.01em;
+      letter-spacing: 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -124,23 +124,23 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
     .icon-btn {
-      height: 38px;
-      min-width: 38px;
-      padding: 0 10px;
-      border-radius: 10px;
+      height: 34px;
+      min-width: 34px;
+      padding: 0 7px;
+      border-radius: 9px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text-muted);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      font-size: 0.8rem;
+      gap: 3px;
+      font-size: 0.72rem;
       font-weight: 600;
       transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
@@ -159,29 +159,62 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
       max-width: 600px;
       margin: 8px auto 0;
+    }
+
+    .meta-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .date-input {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 0.85rem;
+      padding: 5px 8px;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--text);
       color-scheme: dark;
     }
 
+    .workout-timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 31px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .workout-timer-pill.running {
+      background: var(--accent-soft);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: var(--accent);
+    }
+
+    .workout-timer-pill:active {
+      transform: scale(0.96);
+    }
+
     .progress-summary {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .progress-summary strong {
@@ -209,7 +242,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 12px 14px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--text-muted);
       display: flex;
       align-items: center;
@@ -354,22 +387,34 @@
       transform: scale(0.97);
     }
 
-    /* Weight Stepper */
+    /* Batch Weight Stepper (applies to unchecked sets) */
+    .batch-weight-wrap {
+      margin: 10px 0 12px;
+    }
+
+    .batch-weight-label {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
     .weight-bar {
       display: grid;
-      grid-template-columns: 1fr 1fr minmax(92px, 1.3fr) 1fr 1fr;
+      grid-template-columns: 1fr 1fr minmax(88px, 1.3fr) 1fr 1fr;
       gap: 6px;
-      margin: 12px 0;
       align-items: stretch;
     }
 
     .step-btn {
-      min-height: 44px;
+      min-height: 40px;
       border-radius: var(--radius-sm);
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       display: grid;
@@ -395,39 +440,39 @@
 
     .weight-input {
       width: 100%;
-      max-width: 64px;
+      max-width: 60px;
       background: transparent;
       border: none;
       text-align: right;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--text);
       outline: none;
-      padding: 6px 0;
+      padding: 5px 0;
     }
 
     .weight-unit {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: var(--text-muted);
-      padding-right: 4px;
+      padding-right: 3px;
     }
 
-    /* Sets List */
+    /* Sets List (Per-Set Weight + Reps) */
     .sets-list {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
     }
 
     .set-row {
       display: grid;
-      grid-template-columns: 36px 44px 1fr 44px 52px 34px;
-      align-items: center;
+      grid-template-columns: minmax(0, 1fr) 44px;
       gap: 6px;
-      padding: 5px 6px;
-      border-radius: var(--radius-sm);
+      align-items: stretch;
+      padding: 7px;
+      border-radius: var(--radius-md);
       background: var(--surface-2);
       border: 1px solid transparent;
       transition: background 0.15s, border-color 0.15s;
@@ -435,31 +480,110 @@
 
     .set-row.done {
       background: rgba(16, 185, 129, 0.1);
-      border-color: rgba(16, 185, 129, 0.3);
+      border-color: rgba(16, 185, 129, 0.32);
+    }
+
+    .set-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .set-subrow {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .set-subrow.weight-subrow {
+      display: grid;
+      grid-template-columns: 22px 1fr 1fr minmax(56px, 1.35fr) 1fr 1fr;
+      gap: 3px;
+      align-items: center;
     }
 
     .set-index {
+      width: 22px;
       text-align: center;
-      font-size: 0.8rem;
-      font-weight: 700;
+      font-size: 0.74rem;
+      font-weight: 800;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
     }
 
     .set-row.done .set-index {
       color: var(--accent);
     }
 
-    .rep-btn {
-      height: 40px;
-      border-radius: 8px;
+    .mini-step-btn {
+      height: 34px;
+      min-width: 0;
+      width: 100%;
+      padding: 0 2px;
+      border-radius: 7px;
       background: var(--surface-3);
       border: 1px solid var(--border);
       color: var(--text);
-      font-size: 1.2rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: grid;
+      place-items: center;
+    }
+
+    .mini-step-btn:active {
+      transform: scale(0.94);
+    }
+
+    .set-weight-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      height: 34px;
+      padding: 0 4px;
+      gap: 1px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .set-weight-input {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      text-align: right;
+      font-size: 0.88rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      outline: none;
+    }
+
+    .set-weight-unit {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .rep-btn {
+      height: 34px;
+      width: 36px;
+      border-radius: 7px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 1.1rem;
       font-weight: 700;
       display: grid;
       place-items: center;
+      flex-shrink: 0;
     }
 
     .rep-btn:active {
@@ -470,17 +594,21 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 2px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      height: 34px;
+      padding: 0 6px;
+      min-width: 58px;
     }
 
     .rep-input {
-      width: 44px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      height: 40px;
+      width: 34px;
+      background: transparent;
+      border: none;
       text-align: center;
-      font-size: 1.05rem;
+      font-size: 0.92rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--text);
@@ -488,12 +616,34 @@
     }
 
     .rep-label {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
     }
 
+    .set-subrow-spacer {
+      flex: 1;
+    }
+
+    .remove-set-btn {
+      height: 34px;
+      width: 34px;
+      border-radius: 7px;
+      color: var(--text-dim);
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .remove-set-btn:active {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
     .check-btn {
-      height: 42px;
+      height: 100%;
+      min-height: 74px;
       border-radius: 10px;
       background: var(--surface-3);
       border: 1px solid var(--border-strong);
@@ -504,28 +654,13 @@
     }
 
     .check-btn:active {
-      transform: scale(0.93);
+      transform: scale(0.94);
     }
 
     .set-row.done .check-btn {
       background: var(--accent);
       border-color: var(--accent);
       color: #052e1e;
-    }
-
-    .remove-set-btn {
-      height: 34px;
-      width: 34px;
-      border-radius: 8px;
-      color: var(--text-dim);
-      display: grid;
-      place-items: center;
-      font-size: 1.1rem;
-    }
-
-    .remove-set-btn:active {
-      background: var(--danger-soft);
-      color: var(--danger);
     }
 
     .card-footer {
@@ -1040,7 +1175,7 @@
     <div class="header-top">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11" />
           </svg>
         </div>
@@ -1048,8 +1183,16 @@
       </div>
 
       <div class="header-actions">
+        <button type="button" class="icon-btn" id="notifyBtn" title="開啟休息結束推播通知" aria-pressed="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span id="notifyText">通知</span>
+        </button>
+
         <button type="button" class="icon-btn" id="wakeLockBtn" title="保持螢幕常亮" aria-pressed="false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
           </svg>
@@ -1057,7 +1200,7 @@
         </button>
 
         <button type="button" class="icon-btn" id="refreshBtn" title="從試算表重新載入課表">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
             <path d="M3 3v5h5"></path>
             <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
@@ -1066,7 +1209,7 @@
         </button>
 
         <button type="button" class="icon-btn" id="settingsBtn" title="API 與應用程式設定">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
@@ -1075,7 +1218,16 @@
     </div>
 
     <div class="header-meta">
-      <input type="date" id="workoutDate" class="date-input" aria-label="訓練日期" />
+      <div class="meta-left">
+        <input type="date" id="workoutDate" class="date-input" aria-label="訓練日期" />
+        <button type="button" class="workout-timer-pill" id="workoutTimerBtn" title="點擊開始或暫停健身總時間計時">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span id="workoutTimerText">00:00</span>
+        </button>
+      </div>
       <div class="progress-summary" id="progressSummary">
         已完成 <strong>0</strong> 組
       </div>
@@ -1203,6 +1355,8 @@
         TIMER: 'gym_tracker_timer_v1'
       };
 
+      const EXTRA_CHEST_EXERCISE = '躺式臥推機';
+
       const DEMO_DATA = {
         ok: true,
         config: [
@@ -1219,7 +1373,7 @@
             slot: 2,
             exercise: '啞鈴臥推',
             muscleGroup: '胸（胸大肌／三頭）',
-            alternatives: ['槓鈴臥推', '機械推胸', '史密斯上斜臥推'],
+            alternatives: ['躺式臥推機', '槓鈴臥推', '機械推胸', '史密斯上斜臥推'],
             targetSets: 4,
             targetReps: '8-12',
             restSeconds: 120
@@ -1238,6 +1392,7 @@
           '槓鈴深蹲': { date: '2026-12-21', weight: 40, reps: [12, 12, 12, 12], note: '' },
           '機械腿推': { date: '2026-12-14', weight: 80, reps: [10, 10, 10, 10], note: '腳位稍高' },
           '啞鈴臥推': { date: '2026-12-21', weight: 16, reps: [10, 10, 9, 8], note: '單邊重量' },
+          '躺式臥推機': { date: '2026-12-18', weight: 45, reps: [10, 10, 10, 8], note: '' },
           '滑輪下拉': { date: '2026-12-21', weight: 35, reps: [12, 11, 10], note: '' }
         }
       };
@@ -1256,6 +1411,13 @@
         activeAltSlotIndex: null,
         wakeLockEnabled: false,
         wakeLockSentinel: null,
+        swRegistration: null,
+        sessionTimer: {
+          running: false,
+          startedAt: null,
+          accumulatedMs: 0,
+          intervalId: null
+        },
         timer: {
           active: false,
           finished: false,
@@ -1271,7 +1433,11 @@
       const el = {
         main: document.getElementById('mainContainer'),
         workoutDate: document.getElementById('workoutDate'),
+        workoutTimerBtn: document.getElementById('workoutTimerBtn'),
+        workoutTimerText: document.getElementById('workoutTimerText'),
         progressSummary: document.getElementById('progressSummary'),
+        notifyBtn: document.getElementById('notifyBtn'),
+        notifyText: document.getElementById('notifyText'),
         wakeLockBtn: document.getElementById('wakeLockBtn'),
         wakeLockText: document.getElementById('wakeLockText'),
         refreshBtn: document.getElementById('refreshBtn'),
@@ -1330,6 +1496,26 @@
         return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
       }
 
+      function formatDurationClock(totalMs) {
+        const totalSec = Math.max(0, Math.floor(totalMs / 1000));
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        if (hrs > 0) {
+          return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function formatDurationHuman(totalMs) {
+        const totalMin = Math.round(Math.max(0, totalMs) / 60000);
+        if (totalMin <= 0) return '不到 1 分鐘';
+        const hrs = Math.floor(totalMin / 60);
+        const mins = totalMin % 60;
+        if (hrs > 0) return mins > 0 ? `${hrs} 小時 ${mins} 分鐘` : `${hrs} 小時`;
+        return `${mins} 分鐘`;
+      }
+
       function formatShortDate(dateStr) {
         if (!dateStr) return '';
         const parts = String(dateStr).split('-');
@@ -1356,6 +1542,19 @@
           toast.style.transition = 'opacity 0.2s';
           setTimeout(() => toast.remove(), 220);
         }, duration);
+      }
+
+      function isChestSlot(cfg) {
+        const text = `${cfg.muscleGroup || ''} ${cfg.exercise || ''}`;
+        return /胸|臥推|推胸|夾胸/.test(text);
+      }
+
+      function normalizeAlternatives(cfg) {
+        const list = Array.isArray(cfg.alternatives) ? cfg.alternatives.filter(Boolean) : [];
+        if (isChestSlot(cfg) && cfg.exercise !== EXTRA_CHEST_EXERCISE && !list.includes(EXTRA_CHEST_EXERCISE)) {
+          list.unshift(EXTRA_CHEST_EXERCISE);
+        }
+        return list;
       }
 
       // --- Storage ---
@@ -1398,6 +1597,11 @@
             config: state.config,
             latestByExercise: state.latestByExercise,
             workout: state.workout,
+            sessionTimer: {
+              running: state.sessionTimer.running,
+              startedAt: state.sessionTimer.startedAt,
+              accumulatedMs: state.sessionTimer.accumulatedMs
+            },
             savedAt: Date.now()
           };
           localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(payload));
@@ -1413,6 +1617,148 @@
       function clearDraft() {
         localStorage.removeItem(STORAGE_KEYS.DRAFT);
         el.draftStatus.textContent = '本機自動暫存';
+      }
+
+      // --- Service Worker & App Notifications ---
+      async function registerServiceWorker() {
+        if (!('serviceWorker' in navigator)) return;
+        try {
+          state.swRegistration = await navigator.serviceWorker.register('./sw.js');
+        } catch {
+          // Ignore registration error on unsupported origins
+        }
+      }
+
+      function updateNotifyUI() {
+        const supported = 'Notification' in window;
+        if (!supported) {
+          el.notifyBtn.classList.remove('active');
+          el.notifyBtn.setAttribute('aria-pressed', 'false');
+          el.notifyText.textContent = '無通知';
+          return;
+        }
+        const granted = Notification.permission === 'granted';
+        el.notifyBtn.classList.toggle('active', granted);
+        el.notifyBtn.setAttribute('aria-pressed', String(granted));
+        el.notifyText.textContent = granted ? '通知中' : '通知';
+      }
+
+      async function requestNotificationPermission(silent = false) {
+        if (!('Notification' in window)) {
+          if (!silent) showToast('此瀏覽器不支援系統推播通知（iOS 請先加入主畫面）', 'error', 3600);
+          return false;
+        }
+        if (Notification.permission === 'granted') {
+          updateNotifyUI();
+          if (!silent) showToast('已啟用休息結束 App 提醒通知', 'success', 2000);
+          return true;
+        }
+        if (Notification.permission === 'denied') {
+          updateNotifyUI();
+          if (!silent) showToast('通知權限已被封鎖，請至手機瀏覽器設定開啟', 'error', 3600);
+          return false;
+        }
+        try {
+          const result = await Notification.requestPermission();
+          updateNotifyUI();
+          if (result === 'granted') {
+            if (!silent) showToast('已開啟休息結束 App 提醒通知', 'success', 2200);
+            return true;
+          }
+          if (!silent) showToast('未允許通知權限，時間到僅以聲音與震動提醒', 'info', 2800);
+          return false;
+        } catch {
+          return false;
+        }
+      }
+
+      async function sendTimerDoneNotification(exerciseName) {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const title = '組間休息結束！';
+        const options = {
+          body: `${exerciseName || '下一個動作'} · 準備開始下一組`,
+          tag: 'gym-rest-timer-done',
+          renotify: true,
+          vibrate: [220, 100, 220, 100, 320]
+        };
+
+        try {
+          if (state.swRegistration && typeof state.swRegistration.showNotification === 'function') {
+            await state.swRegistration.showNotification(title, options);
+            return;
+          }
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.ready;
+            if (reg && typeof reg.showNotification === 'function') {
+              await reg.showNotification(title, options);
+              return;
+            }
+          }
+        } catch {
+          // Fallback to page Notification constructor
+        }
+
+        try {
+          new Notification(title, options);
+        } catch {
+          // Ignore if browser restricts direct Notification constructor
+        }
+      }
+
+      // --- Workout Total Duration Timer ---
+      function getWorkoutElapsedMs() {
+        const base = state.sessionTimer.accumulatedMs || 0;
+        if (state.sessionTimer.running && state.sessionTimer.startedAt) {
+          return base + Math.max(0, Date.now() - state.sessionTimer.startedAt);
+        }
+        return base;
+      }
+
+      function startWorkoutSessionTimer({ silent = false } = {}) {
+        if (state.sessionTimer.running) return;
+        state.sessionTimer.running = true;
+        state.sessionTimer.startedAt = Date.now();
+        ensureWorkoutTimerLoop();
+        renderWorkoutTimer();
+        saveDraft();
+        if (!silent) showToast('開始記錄本次健身時間', 'success', 1600);
+      }
+
+      function pauseWorkoutSessionTimer({ silent = false } = {}) {
+        if (!state.sessionTimer.running) return;
+        state.sessionTimer.accumulatedMs = getWorkoutElapsedMs();
+        state.sessionTimer.running = false;
+        state.sessionTimer.startedAt = null;
+        if (state.sessionTimer.intervalId) {
+          clearInterval(state.sessionTimer.intervalId);
+          state.sessionTimer.intervalId = null;
+        }
+        renderWorkoutTimer();
+        saveDraft();
+        if (!silent) showToast('已暫停健身計時', 'info', 1600);
+      }
+
+      function resetWorkoutSessionTimer() {
+        state.sessionTimer.running = false;
+        state.sessionTimer.startedAt = null;
+        state.sessionTimer.accumulatedMs = 0;
+        if (state.sessionTimer.intervalId) {
+          clearInterval(state.sessionTimer.intervalId);
+          state.sessionTimer.intervalId = null;
+        }
+        renderWorkoutTimer();
+      }
+
+      function ensureWorkoutTimerLoop() {
+        if (state.sessionTimer.intervalId) clearInterval(state.sessionTimer.intervalId);
+        if (!state.sessionTimer.running) return;
+        state.sessionTimer.intervalId = setInterval(renderWorkoutTimer, 1000);
+      }
+
+      function renderWorkoutTimer() {
+        const elapsedMs = getWorkoutElapsedMs();
+        el.workoutTimerText.textContent = formatDurationClock(elapsedMs);
+        el.workoutTimerBtn.classList.toggle('running', state.sessionTimer.running);
       }
 
       // --- Audio & Vibration ---
@@ -1459,7 +1805,7 @@
         }
       }
 
-      function triggerTimerAlert() {
+      function triggerTimerAlert(exerciseName) {
         if (typeof navigator.vibrate === 'function') {
           try {
             navigator.vibrate([220, 100, 220, 100, 320]);
@@ -1468,6 +1814,7 @@
           }
         }
         playTimerDoneChime();
+        sendTimerDoneNotification(exerciseName);
       }
 
       // --- Wake Lock ---
@@ -1596,7 +1943,7 @@
         }
         localStorage.removeItem(STORAGE_KEYS.TIMER);
         renderTimer();
-        triggerTimerAlert();
+        triggerTimerAlert(state.timer.exerciseName);
       }
 
       function startTimerLoop() {
@@ -1635,20 +1982,43 @@
       }
 
       // --- Workout Data Builders ---
+      function normalizeDraftWorkout(workoutList) {
+        return workoutList.map((item) => {
+          const fallbackWeight = roundWeight(item.weight);
+          const sets = Array.isArray(item.sets)
+            ? item.sets.map((s) => ({
+                weight: s.weight !== undefined ? roundWeight(s.weight) : fallbackWeight,
+                reps: Math.max(0, Number(s.reps) || 0),
+                done: Boolean(s.done)
+              }))
+            : [];
+          return {
+            ...item,
+            alternatives: normalizeAlternatives(item),
+            weight: fallbackWeight,
+            sets
+          };
+        });
+      }
+
       function buildSlotItem(cfg, exerciseName, latestMap) {
         const chosen = exerciseName || cfg.exercise;
         const latest = latestMap && latestMap[chosen] ? latestMap[chosen] : null;
         const targetSets = Math.max(1, Number(cfg.targetSets) || 3);
         const defaultRep = parseDefaultReps(cfg.targetReps);
+        const baseWeight = latest ? roundWeight(latest.weight) : 0;
+        const latestWeights = latest && Array.isArray(latest.weights) ? latest.weights : null;
 
         let sets;
         if (latest && Array.isArray(latest.reps) && latest.reps.length > 0) {
-          sets = latest.reps.map((r) => ({
+          sets = latest.reps.map((r, i) => ({
+            weight: latestWeights && latestWeights[i] !== undefined ? roundWeight(latestWeights[i]) : baseWeight,
             reps: Math.max(0, Number(r) || 0),
             done: false
           }));
         } else {
           sets = Array.from({ length: targetSets }, () => ({
+            weight: baseWeight,
             reps: defaultRep,
             done: false
           }));
@@ -1659,11 +2029,11 @@
           originalExercise: cfg.exercise,
           exercise: chosen,
           muscleGroup: cfg.muscleGroup || '',
-          alternatives: Array.isArray(cfg.alternatives) ? cfg.alternatives.filter(Boolean) : [],
+          alternatives: normalizeAlternatives(cfg),
           targetSets,
           targetReps: String(cfg.targetReps || ''),
           restSeconds: Math.max(10, Number(cfg.restSeconds) || 90),
-          weight: latest ? roundWeight(latest.weight) : 0,
+          weight: baseWeight,
           sets,
           note: '',
           prevDate: latest ? latest.date || '' : '',
@@ -1686,17 +2056,33 @@
         if (keepDraftIfSameDate) {
           const draft = loadDraft();
           if (draft && draft.date === state.date && !draft.isDemo && Array.isArray(draft.workout) && draft.workout.length > 0) {
-            state.workout = draft.workout;
+            state.workout = normalizeDraftWorkout(draft.workout);
             state.syncCalendar = draft.syncCalendar !== false;
             el.syncCalendarCheckbox.checked = state.syncCalendar;
+            restoreSessionTimerFromDraft(draft);
             renderApp();
             return;
           }
         }
 
         state.workout = config.map((cfg) => buildSlotItem(cfg, cfg.exercise, latestByExercise));
+        resetWorkoutSessionTimer();
         saveDraft();
         renderApp();
+      }
+
+      function restoreSessionTimerFromDraft(draft) {
+        if (!draft || !draft.sessionTimer) {
+          resetWorkoutSessionTimer();
+          return;
+        }
+        state.sessionTimer.running = Boolean(draft.sessionTimer.running);
+        state.sessionTimer.startedAt = draft.sessionTimer.startedAt || null;
+        state.sessionTimer.accumulatedMs = Number(draft.sessionTimer.accumulatedMs) || 0;
+        if (state.sessionTimer.running && state.sessionTimer.startedAt) {
+          ensureWorkoutTimerLoop();
+        }
+        renderWorkoutTimer();
       }
 
       // --- API Calls ---
@@ -1737,15 +2123,28 @@
       function getCompletedEntries() {
         const entries = [];
         state.workout.forEach((item) => {
-          const completedReps = item.sets
-            .filter((s) => s.done)
-            .map((s) => Math.max(0, Math.round(Number(s.reps) || 0)));
-          if (completedReps.length > 0) {
+          const completedSets = item.sets.filter((s) => s.done);
+          if (completedSets.length > 0) {
+            const weights = completedSets.map((s) => roundWeight(s.weight));
+            const reps = completedSets.map((s) => Math.max(0, Math.round(Number(s.reps) || 0)));
+            const uniqueWeights = [...new Set(weights)];
+            const representativeWeight = uniqueWeights.length === 1
+              ? uniqueWeights[0]
+              : Math.max(...weights);
+
+            const userNote = (item.note || '').trim();
+            let finalNote = userNote;
+            if (uniqueWeights.length > 1) {
+              const breakdown = `各組重量: ${weights.map((w) => `${w}kg`).join('/')}`;
+              finalNote = userNote ? `${userNote}｜${breakdown}` : breakdown;
+            }
+
             entries.push({
               exercise: item.exercise,
-              weight: roundWeight(item.weight),
-              reps: completedReps,
-              note: (item.note || '').trim()
+              weight: representativeWeight,
+              weights,
+              reps,
+              note: finalNote
             });
           }
         });
@@ -1777,10 +2176,17 @@
         state.isSubmitting = true;
         renderSubmitButton();
 
+        const elapsedMs = getWorkoutElapsedMs();
+        const durationSeconds = Math.floor(elapsedMs / 1000);
+        const durationMinutes = Math.round(elapsedMs / 60000);
+
         const payload = {
           token: apiToken,
           date: state.date,
           syncCalendar: state.syncCalendar,
+          durationMinutes,
+          durationSeconds,
+          durationText: elapsedMs > 0 ? formatDurationHuman(elapsedMs) : '',
           entries
         };
 
@@ -1801,9 +2207,14 @@
             throw new Error(data && data.error ? data.error : '寫入失敗');
           }
 
+          if (state.sessionTimer.running) {
+            pauseWorkoutSessionTimer({ silent: true });
+          }
+
           const rowsMsg = typeof data.savedRows === 'number' ? `已寫入 ${data.savedRows} 筆` : '已寫入紀錄';
           const calMsg = data.calendarUpdated ? '，並已同步行事曆' : '';
-          showToast(`送出成功！${rowsMsg}${calMsg}`, 'success', 4000);
+          const timeMsg = elapsedMs > 0 ? `（總時長 ${formatDurationHuman(elapsedMs)}）` : '';
+          showToast(`送出成功！${rowsMsg}${calMsg}${timeMsg}`, 'success', 4200);
           el.draftStatus.textContent = `已送出 (${state.date})`;
         } catch (err) {
           showToast(`送出失敗：${err.message || err}（可先點「複製文字」備份）`, 'error', 4500);
@@ -1815,12 +2226,13 @@
 
       // --- Copy Fallback Text ---
       function buildSummaryText() {
-        const entries = getCompletedEntries();
-        const source = entries.length > 0
-          ? entries
+        const completed = getCompletedEntries();
+        const source = completed.length > 0
+          ? completed
           : state.workout.map((item) => ({
               exercise: item.exercise,
               weight: roundWeight(item.weight),
+              weights: item.sets.map((s) => roundWeight(s.weight)),
               reps: item.sets.map((s) => Math.max(0, Math.round(Number(s.reps) || 0))),
               note: (item.note || '').trim()
             }));
@@ -1830,11 +2242,28 @@
           `日期：${state.date}`
         ];
 
+        const elapsedMs = getWorkoutElapsedMs();
+        if (elapsedMs > 0) {
+          lines.push(`總時間：${formatDurationHuman(elapsedMs)}（${formatDurationClock(elapsedMs)}）`);
+        }
+
         source.forEach((entry) => {
-          const repsStr = entry.reps.join(' / ');
-          const weightStr = entry.weight > 0 ? `${entry.weight}kg` : '徒手';
-          const noteStr = entry.note ? `（${entry.note}）` : '';
-          lines.push(`• ${entry.exercise} ${weightStr}：${repsStr}${noteStr}`);
+          const weights = Array.isArray(entry.weights) ? entry.weights : entry.reps.map(() => entry.weight);
+          const uniqueWeights = [...new Set(weights)];
+          const noteClean = (entry.note || '').replace(/｜?各組重量:[^｜]*/, '').trim();
+          const noteStr = noteClean ? `（${noteClean}）` : '';
+
+          if (uniqueWeights.length <= 1) {
+            const w = uniqueWeights[0] ?? entry.weight;
+            const weightStr = w > 0 ? `${w}kg` : '徒手';
+            lines.push(`• ${entry.exercise} ${weightStr}：${entry.reps.join(' / ')}${noteStr}`);
+          } else {
+            const setPairs = entry.reps.map((r, i) => {
+              const w = weights[i] ?? 0;
+              return `${w > 0 ? `${w}kg` : '徒手'}×${r}`;
+            });
+            lines.push(`• ${entry.exercise}：${setPairs.join(' / ')}${noteStr}`);
+          }
         });
 
         return lines.join('\n');
@@ -1902,6 +2331,7 @@
       function renderApp() {
         renderProgress();
         renderSubmitButton();
+        renderWorkoutTimer();
 
         const parts = [];
 
@@ -1957,30 +2387,59 @@
 
           const setsHtml = item.sets.map((s, sIdx) => `
             <div class="set-row ${s.done ? 'done' : ''}">
-              <span class="set-index">#${sIdx + 1}</span>
-              <button type="button" class="rep-btn" data-action="rep-delta" data-idx="${idx}" data-sidx="${sIdx}" data-delta="-1" aria-label="減少次數">−</button>
-              <div class="rep-input-wrap">
-                <input
-                  type="number"
-                  inputmode="numeric"
-                  class="rep-input"
-                  value="${s.reps}"
-                  min="0"
-                  max="999"
-                  data-action="rep-input"
-                  data-idx="${idx}"
-                  data-sidx="${sIdx}"
-                  aria-label="第 ${sIdx + 1} 組次數"
-                />
-                <span class="rep-label">下</span>
+              <div class="set-controls">
+                <div class="set-subrow weight-subrow">
+                  <span class="set-index">#${sIdx + 1}</span>
+                  <button type="button" class="mini-step-btn" data-action="set-weight-delta" data-idx="${idx}" data-sidx="${sIdx}" data-delta="-2.5" aria-label="第 ${sIdx + 1} 組減 2.5 公斤">-2.5</button>
+                  <button type="button" class="mini-step-btn" data-action="set-weight-delta" data-idx="${idx}" data-sidx="${sIdx}" data-delta="-0.5" aria-label="第 ${sIdx + 1} 組減 0.5 公斤">-0.5</button>
+                  <div class="set-weight-box">
+                    <input
+                      type="number"
+                      inputmode="decimal"
+                      step="0.5"
+                      min="0"
+                      class="set-weight-input"
+                      value="${s.weight}"
+                      data-action="set-weight-input"
+                      data-idx="${idx}"
+                      data-sidx="${sIdx}"
+                      aria-label="第 ${sIdx + 1} 組重量公斤"
+                    />
+                    <span class="set-weight-unit">kg</span>
+                  </div>
+                  <button type="button" class="mini-step-btn" data-action="set-weight-delta" data-idx="${idx}" data-sidx="${sIdx}" data-delta="0.5" aria-label="第 ${sIdx + 1} 組加 0.5 公斤">+0.5</button>
+                  <button type="button" class="mini-step-btn" data-action="set-weight-delta" data-idx="${idx}" data-sidx="${sIdx}" data-delta="2.5" aria-label="第 ${sIdx + 1} 組加 2.5 公斤">+2.5</button>
+                </div>
+
+                <div class="set-subrow">
+                  <span class="set-index" style="font-size:0.68rem;font-weight:600;">次</span>
+                  <button type="button" class="rep-btn" data-action="rep-delta" data-idx="${idx}" data-sidx="${sIdx}" data-delta="-1" aria-label="減少次數">−</button>
+                  <div class="rep-input-wrap">
+                    <input
+                      type="number"
+                      inputmode="numeric"
+                      class="rep-input"
+                      value="${s.reps}"
+                      min="0"
+                      max="999"
+                      data-action="rep-input"
+                      data-idx="${idx}"
+                      data-sidx="${sIdx}"
+                      aria-label="第 ${sIdx + 1} 組次數"
+                    />
+                    <span class="rep-label">下</span>
+                  </div>
+                  <button type="button" class="rep-btn" data-action="rep-delta" data-idx="${idx}" data-sidx="${sIdx}" data-delta="1" aria-label="增加次數">+</button>
+                  <span class="set-subrow-spacer"></span>
+                  <button type="button" class="remove-set-btn" data-action="remove-set" data-idx="${idx}" data-sidx="${sIdx}" ${item.sets.length <= 1 ? 'disabled' : ''} aria-label="刪除此組">×</button>
+                </div>
               </div>
-              <button type="button" class="rep-btn" data-action="rep-delta" data-idx="${idx}" data-sidx="${sIdx}" data-delta="1" aria-label="增加次數">+</button>
+
               <button type="button" class="check-btn" data-action="toggle-set" data-idx="${idx}" data-sidx="${sIdx}" aria-label="完成第 ${sIdx + 1} 組" aria-pressed="${s.done}">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
               </button>
-              <button type="button" class="remove-set-btn" data-action="remove-set" data-idx="${idx}" data-sidx="${sIdx}" ${item.sets.length <= 1 ? 'disabled' : ''} aria-label="刪除此組">×</button>
             </div>
           `).join('');
 
@@ -2013,25 +2472,30 @@
                 ` : ''}
               </div>
 
-              <div class="weight-bar">
-                <button type="button" class="step-btn" data-action="weight-delta" data-idx="${idx}" data-delta="-2.5">-2.5</button>
-                <button type="button" class="step-btn" data-action="weight-delta" data-idx="${idx}" data-delta="-0.5">-0.5</button>
-                <div class="weight-display">
-                  <input
-                    type="number"
-                    inputmode="decimal"
-                    step="0.5"
-                    min="0"
-                    class="weight-input"
-                    value="${item.weight}"
-                    data-action="weight-input"
-                    data-idx="${idx}"
-                    aria-label="${escapeHtml(item.exercise)} 重量公斤"
-                  />
-                  <span class="weight-unit">kg</span>
+              <div class="batch-weight-wrap">
+                <div class="batch-weight-label">
+                  <span>整組快速調整（套用至未完成組數）</span>
                 </div>
-                <button type="button" class="step-btn" data-action="weight-delta" data-idx="${idx}" data-delta="0.5">+0.5</button>
-                <button type="button" class="step-btn" data-action="weight-delta" data-idx="${idx}" data-delta="2.5">+2.5</button>
+                <div class="weight-bar">
+                  <button type="button" class="step-btn" data-action="weight-delta" data-idx="${idx}" data-delta="-2.5">-2.5</button>
+                  <button type="button" class="step-btn" data-action="weight-delta" data-idx="${idx}" data-delta="-0.5">-0.5</button>
+                  <div class="weight-display">
+                    <input
+                      type="number"
+                      inputmode="decimal"
+                      step="0.5"
+                      min="0"
+                      class="weight-input"
+                      value="${item.weight}"
+                      data-action="weight-input"
+                      data-idx="${idx}"
+                      aria-label="${escapeHtml(item.exercise)} 整組預設重量公斤"
+                    />
+                    <span class="weight-unit">kg</span>
+                  </div>
+                  <button type="button" class="step-btn" data-action="weight-delta" data-idx="${idx}" data-delta="0.5">+0.5</button>
+                  <button type="button" class="step-btn" data-action="weight-delta" data-idx="${idx}" data-delta="2.5">+2.5</button>
+                </div>
               </div>
 
               <div class="sets-list">
@@ -2146,9 +2610,21 @@
 
         if (action === 'weight-delta') {
           const delta = Number(target.dataset.delta);
-          item.weight = roundWeight(item.weight + delta);
+          const nextWeight = roundWeight(item.weight + delta);
+          item.weight = nextWeight;
+          item.sets.forEach((s) => {
+            if (!s.done) s.weight = nextWeight;
+          });
           saveDraft();
           renderApp();
+        } else if (action === 'set-weight-delta') {
+          const sidx = Number(target.dataset.sidx);
+          const delta = Number(target.dataset.delta);
+          if (item.sets[sidx]) {
+            item.sets[sidx].weight = roundWeight((Number(item.sets[sidx].weight) || 0) + delta);
+            saveDraft();
+            renderApp();
+          }
         } else if (action === 'rep-delta') {
           const sidx = Number(target.dataset.sidx);
           const delta = Number(target.dataset.delta);
@@ -2162,6 +2638,9 @@
           if (item.sets[sidx]) {
             const nextDone = !item.sets[sidx].done;
             item.sets[sidx].done = nextDone;
+            if (nextDone && !state.sessionTimer.running && getWorkoutElapsedMs() === 0) {
+              startWorkoutSessionTimer({ silent: true });
+            }
             saveDraft();
             renderApp();
             if (nextDone) {
@@ -2169,10 +2648,10 @@
             }
           }
         } else if (action === 'add-set') {
-          const lastReps = item.sets.length > 0
-            ? item.sets[item.sets.length - 1].reps
-            : parseDefaultReps(item.targetReps);
-          item.sets.push({ reps: lastReps, done: false });
+          const lastSet = item.sets[item.sets.length - 1];
+          const lastWeight = lastSet ? roundWeight(lastSet.weight) : roundWeight(item.weight);
+          const lastReps = lastSet ? lastSet.reps : parseDefaultReps(item.targetReps);
+          item.sets.push({ weight: lastWeight, reps: lastReps, done: false });
           saveDraft();
           renderApp();
         } else if (action === 'remove-set') {
@@ -2197,8 +2676,28 @@
         if (!item) return;
 
         if (action === 'weight-input') {
-          item.weight = roundWeight(target.value);
+          const nextWeight = roundWeight(target.value);
+          item.weight = nextWeight;
+          item.sets.forEach((s) => {
+            if (!s.done) s.weight = nextWeight;
+          });
+          // Sync visible unchecked per-set weight inputs without losing focus
+          const card = el.main.querySelector(`[data-card-idx="${idx}"]`);
+          if (card) {
+            item.sets.forEach((s, sIdx) => {
+              if (!s.done) {
+                const inp = card.querySelector(`[data-action="set-weight-input"][data-sidx="${sIdx}"]`);
+                if (inp) inp.value = nextWeight;
+              }
+            });
+          }
           saveDraft();
+        } else if (action === 'set-weight-input') {
+          const sidx = Number(target.dataset.sidx);
+          if (item.sets[sidx]) {
+            item.sets[sidx].weight = roundWeight(target.value);
+            saveDraft();
+          }
         } else if (action === 'rep-input') {
           const sidx = Number(target.dataset.sidx);
           if (item.sets[sidx]) {
@@ -2219,6 +2718,18 @@
         }
       });
 
+      el.workoutTimerBtn.addEventListener('click', () => {
+        if (state.sessionTimer.running) {
+          pauseWorkoutSessionTimer();
+        } else {
+          startWorkoutSessionTimer();
+        }
+      });
+
+      el.notifyBtn.addEventListener('click', () => {
+        requestNotificationPermission(false);
+      });
+
       el.wakeLockBtn.addEventListener('click', () => {
         if (state.wakeLockEnabled) {
           releaseWakeLock();
@@ -2233,7 +2744,7 @@
           return;
         }
         const hasChecked = state.workout.some((item) => item.sets.some((s) => s.done));
-        if (hasChecked && !window.confirm('重新載入課表將重置今日尚未送出的勾選進度，確定要重新載入嗎？')) {
+        if (hasChecked && !window.confirm('重新載入課表將重置今日尚未送出的勾選進度與計時，確定要重新載入嗎？')) {
           return;
         }
         fetchConfigFromBackend({ forceReset: true });
@@ -2272,6 +2783,7 @@
 
       el.resetDraftBtn.addEventListener('click', () => {
         clearDraft();
+        resetWorkoutSessionTimer();
         closeSettingsModal();
         if (state.config.length > 0) {
           state.workout = state.config.map((cfg) => buildSlotItem(cfg, cfg.exercise, state.latestByExercise));
@@ -2306,11 +2818,14 @@
       el.copyTextBtn.addEventListener('click', copySummaryText);
       el.submitBtn.addEventListener('click', submitWorkout);
 
-      // Visibility change: re-acquire wake lock + re-sync timer immediately
+      // Visibility change: re-acquire wake lock + re-sync timers immediately
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
           if (state.wakeLockEnabled && !state.wakeLockSentinel) {
             requestWakeLock(true);
+          }
+          if (state.sessionTimer.running) {
+            renderWorkoutTimer();
           }
           if (state.timer.active && !state.timer.finished) {
             if (state.timer.endTime <= Date.now()) {
@@ -2324,6 +2839,8 @@
 
       // --- Init ---
       function init() {
+        registerServiceWorker();
+        updateNotifyUI();
         el.workoutDate.value = state.date;
         restoreTimer();
 
@@ -2331,13 +2848,13 @@
         if (draft && draft.date === state.date && Array.isArray(draft.workout) && draft.workout.length > 0) {
           state.config = Array.isArray(draft.config) ? draft.config : [];
           state.latestByExercise = draft.latestByExercise || {};
-          state.workout = draft.workout;
+          state.workout = normalizeDraftWorkout(draft.workout);
           state.isDemo = Boolean(draft.isDemo);
           state.syncCalendar = draft.syncCalendar !== false;
           el.syncCalendarCheckbox.checked = state.syncCalendar;
+          restoreSessionTimerFromDraft(draft);
           renderApp();
 
-          // If real settings exist and draft wasn't demo, keep draft immediately so offline gym works!
           if (!state.settings.apiUrl || !state.settings.apiToken) {
             if (!state.isDemo) openSettingsModal();
           }
